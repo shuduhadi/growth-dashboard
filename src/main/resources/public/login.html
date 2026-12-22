@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="login">
+  <form method="post" action="/login" class="panel">
+    <h1>Growth</h1>
+    <label class="label" for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" required autofocus>
+    <button type="submit" id="save">Log in</button>
+    <p id="message" role="alert"></p>
+  </form>
+  <script>
+    const messages = {
+      wrong: "That’s not the password.",
+      locked: "Too many tries. Wait a minute, then try again.",
+    };
+    const error = new URLSearchParams(location.search).get("error");
+    document.getElementById("message").textContent = messages[error] ?? "";
+  </script>
+</body>
+</html>

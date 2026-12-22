@@ -52,6 +52,15 @@ nav a { padding: 12px 14px; border-radius: 12px; color: var(--text); text-decora
 nav a[aria-current] { background: rgb(207 10 108 / 0.42); filter: var(--soft-glow); }
 nav p { margin-top: auto; padding: 0 14px; color: var(--muted); }
 
+.logout { min-height: 44px; padding: 8px 14px; color: var(--muted); }
+.logout:hover { color: var(--text); }
+
+/* Login page */
+.login { grid-template-columns: minmax(0, 360px); place-content: center; padding: 20px; }
+.login .panel { display: grid; padding: 32px 28px 22px; }
+.login h1 { margin-bottom: 26px; }
+#password { min-height: 48px; margin: 8px 0 24px; padding: 0 14px; border: 1px solid rgb(255 170 215 / 0.4); border-radius: 12px; }
+
 /* Top of the page */
 main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 30px 32px; }
 header { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 24px; }
@@ -69,7 +78,7 @@ dt { color: var(--muted); }
 }
 .panel { padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
 .check-in { grid-area: check; display: flex; flex-direction: column; background: rgb(255 255 255 / 0.09); }
-.chart-panel { grid-area: chart; }
+.chart-panel { grid-area: chart; container-type: inline-size; }
 .calendar-panel { grid-area: calendar; }
 .notes-panel { grid-area: notes; }
 
@@ -184,7 +193,7 @@ li:first-child { border: 0; }
 li time { flex: none; width: 54px; color: var(--muted); }
 
 /* Smaller screens */
-@media (max-width: 1080px) {
+@media (max-width: 1280px) {
   .panels { grid-template: "check chart" auto "check calendar" auto "notes notes" auto / 262px minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
@@ -199,8 +208,10 @@ li time { flex: none; width: 54px; color: var(--muted); }
   .panels { grid-template: none; grid-template-columns: minmax(0, 1fr); }
   .panel { grid-area: auto; padding: 20px; }
   .calendar button { height: 42px; }
+}
 
-  /* Bars lie on their side so all seven names fit */
+/* When the chart is narrow, bars lie on their side so all seven names fit */
+@container (max-width: 440px) {
   .chart { height: auto; }
   .line { display: none; }
   .bars { position: static; display: grid; grid-auto-flow: row; gap: 14px; }
@@ -208,4 +219,11 @@ li time { flex: none; width: 54px; color: var(--muted); }
   .bar span { grid-area: 1 / 1; height: auto; padding: 0; }
   .bar i { grid-area: 1 / 2; width: var(--share); max-width: none; height: 16px !important; border-radius: 4px 8px 8px 4px; }
   .bar b { grid-area: 1 / 3; margin: 0; text-align: right; }
+}
+
+/* Covers the yellow Firefox and Chrome put on saved passwords */
+#password:autofill {
+  filter: none;
+  box-shadow: inset 0 0 0 100px light-dark(#ffffff, #1b1122);
+  -webkit-text-fill-color: var(--text);
 }

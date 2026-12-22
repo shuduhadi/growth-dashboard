@@ -23,6 +23,7 @@ let range = "month";
 
 async function getJson(url, fallback) {
   const response = await fetch(url);
+  if (response.status === 401) location.href = "/login.html";
   return response.ok ? response.json() : fallback;
 }
 
@@ -123,6 +124,7 @@ async function saveDay(event) {
         note: note.value.trim() || null,
       }),
     });
+    if (response.status === 401) location.href = "/login.html";
     if (!response.ok) {
       message.textContent = "That didn’t save. Check your answers and try again.";
       return;

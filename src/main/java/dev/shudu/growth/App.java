@@ -7,15 +7,31 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
 import javax.sql.DataSource;
+import org.eclipse.jetty.http.HttpCookie;
 
 public class App {
 
-    public static Javalin create(DataSource dataSource) {
+    private static final int THIRTY_DAYS = 30 * 24 * 60 * 60; // in seconds
+
+    public static Javalin create(DataSource dataSource, String passwordHash) {
         PillarRepository pillars = new PillarRepository(dataSource);
         CheckInRepository checkIns = new CheckInRepository(dataSource);
 
-        Javalin app = Javalin.create(config -> config.staticFiles.add("/public"));
+        Auth auth = new Auth(passwordHash);
 
+        Javalin app = Javalin.create(config -> {
+            config.staticFiles.add("/public");
+            config.jetty.modifyServletContextHandler(handler -> {
+                handler.getSessionHandler().setHttpOnly(true);
+                handler.getSessionHandler().setSameSite(HttpCookie.SameSite.LAX);
+                handler.getSessionHandler().getSessionCookieConfig().setMaxAge(THIRTY_DAYS);
+                handler.getSessionHandler().setMaxInactiveInterval(THIRTY_DAYS);
+            });
+        });
+
+        app.before(auth::guard);
+        app.post("/login", auth::login);
+        app.post("/logout", auth::logout);
         app.get("/health", ctx -> ctx.json(Map.of("status", "ok")));
 
         app.get("/years/{year}/pillars", ctx -> {
@@ -23,7 +39,6 @@ public class App {
             ctx.json(pillars.findByYear(year));
         });
 
-        // Save one day
         app.put("/check-ins/{date}", ctx -> {
             LocalDate date = readDate(ctx.pathParam("date"));
             CheckIn checkIn = ctx.bodyValidator(CheckIn.class)
@@ -40,25 +55,22 @@ public class App {
             ctx.json(checkIn);
         });
 
-        // Read one day
         app.get("/check-ins/{date}", ctx -> {
             LocalDate date = readDate(ctx.pathParam("date"));
             ctx.json(checkIns.findByDate(date)
                     .orElseThrow(() -> new NotFoundResponse("No check-in for " + date)));
         });
 
-        // Read many days, for the calendar and notes
-        app.get("/check-ins", ctx -> {
-            LocalDate from = readDate(ctx.queryParam("from"));
-            LocalDate to = readDate(ctx.queryParam("to"));
-            ctx.json(checkIns.findBetween(from, to));
-        });
-
-        // Minutes per area, for the chart
         app.get("/time", ctx -> {
             LocalDate from = readDate(ctx.queryParam("from"));
             LocalDate to = readDate(ctx.queryParam("to"));
             ctx.json(checkIns.timePerArea(from, to));
+        });
+
+        app.get("/check-ins", ctx -> {
+            LocalDate from = readDate(ctx.queryParam("from"));
+            LocalDate to = readDate(ctx.queryParam("to"));
+            ctx.json(checkIns.findBetween(from, to));
         });
 
         return app;
@@ -74,6 +86,6 @@ public class App {
 
     public static void main(String[] args) {
         DataSource dataSource = Database.connect();
-        create(dataSource).start("localhost", 7070);
+        create(dataSource, Database.requireEnv("APP_PASSWORD_HASH")).start("localhost", 7070);
     }
 }

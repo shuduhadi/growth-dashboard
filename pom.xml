@@ -9,6 +9,7 @@
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <exec.mainClass>dev.shudu.growth.App</exec.mainClass>
   </properties>
 
   <dependencies>
@@ -47,6 +48,11 @@
       <artifactId>flyway-database-postgresql</artifactId>
       <version>13.15.0</version>
     </dependency>
+    <dependency>
+      <groupId>org.mindrot</groupId>
+      <artifactId>jbcrypt</artifactId>
+      <version>0.4</version>
+    </dependency>
   </dependencies>
 
   <build>
@@ -60,9 +66,6 @@
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.5.0</version>
-        <configuration>
-          <mainClass>dev.shudu.growth.App</mainClass>
-        </configuration>
       </plugin>
     </plugins>
   </build>

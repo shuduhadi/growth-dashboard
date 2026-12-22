@@ -18,7 +18,7 @@ public class Database {
         return dataSource;
     }
 
-    private static String requireEnv(String name) {
+    static String requireEnv(String name) {
         String value = System.getenv(name);
         if (value == null || value.isBlank()) {
             throw new IllegalStateException("Missing environment variable: " + name);
