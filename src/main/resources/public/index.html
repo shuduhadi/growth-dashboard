@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Growth dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav>
+    <strong id="year-title">Growth</strong>
+    <a href="/" aria-current="page">Overview</a>
+    <p id="principle"></p>
+  </nav>
+
+  <main>
+    <header>
+      <div>
+        <h1 id="greeting"></h1>
+        <p id="summary"></p>
+      </div>
+      <dl>
+        <div><dd id="total-time">0m</dd><dt>invested</dt></div>
+        <div><dd id="total-check-ins">0</dd><dt>check-ins</dt></div>
+        <div><dd id="total-devotionals">0</dd><dt>devotionals</dt></div>
+      </dl>
+    </header>
+
+    <div class="panels">
+      <form id="form" class="panel check-in">
+        <h2 id="form-title">Today’s check-in</h2>
+
+        <button type="button" id="devotional" class="switch" role="switch" aria-checked="false">
+          Devotional <i></i>
+        </button>
+
+        <p class="label">Worked on</p>
+        <div id="pillars" class="chips" role="group" aria-label="Worked on"></div>
+
+        <label class="label" for="minutes">Time spent</label>
+        <div class="minutes">
+          <input type="number" id="minutes" min="0" max="1440" value="0">
+          <span>minutes</span>
+        </div>
+        <input type="range" id="slider" min="0" max="120" step="5" value="0" aria-label="Minutes slider">
+
+        <label class="label" for="note">Worth remembering</label>
+        <input type="text" id="note" maxlength="500" placeholder="Optional">
+
+        <button type="submit" id="save">Save</button>
+        <p id="message" role="status"></p>
+      </form>
+
+      <section class="panel chart-panel">
+        <div class="panel-head">
+          <h2>Where my time went</h2>
+          <div class="tabs">
+            <button type="button" data-range="month" aria-pressed="true">Month</button>
+            <button type="button" data-range="year" aria-pressed="false">Year</button>
+            <button type="button" data-range="all" aria-pressed="false">All years</button>
+          </div>
+        </div>
+        <div id="chart" class="chart"></div>
+      </section>
+
+      <section class="panel calendar-panel">
+        <h2>Devotionals</h2>
+        <div id="calendar" class="calendar"></div>
+        <p class="key"><i class="done"></i>done <i class="today"></i>today</p>
+        <p class="hint">Tap a day to see it or fill it in.</p>
+      </section>
+
+      <section class="panel notes-panel">
+        <h2>What I wrote</h2>
+        <ul id="notes"></ul>
+      </section>
+    </div>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

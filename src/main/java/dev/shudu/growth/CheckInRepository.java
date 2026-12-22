@@ -5,6 +5,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import javax.sql.DataSource;
 
@@ -16,6 +18,7 @@ public class CheckInRepository {
         this.dataSource = dataSource;
     }
 
+    // Saves a day, or updates it if it's already there
     public void save(LocalDate date, CheckIn checkIn) throws SQLException {
         String sql = """
                 INSERT INTO check_ins (check_date, devotional, pillar_id, minutes, note)
@@ -39,6 +42,7 @@ public class CheckInRepository {
         }
     }
 
+    // One day, if it exists
     public Optional<CheckIn> findByDate(LocalDate date) throws SQLException {
         String sql = """
                 SELECT devotional, pillar_id, minutes, note
@@ -61,6 +65,63 @@ public class CheckInRepository {
                         row.getInt("minutes"),
                         row.getString("note")));
             }
+        }
+    }
+
+    // Every check-in between two dates, for the calendar and notes
+    public List<DayCheckIn> findBetween(LocalDate from, LocalDate to) throws SQLException {
+        String sql = """
+                SELECT check_date, devotional, minutes, note
+                FROM check_ins
+                WHERE check_date BETWEEN ? AND ?
+                ORDER BY check_date
+                """;
+
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setObject(1, from);
+            statement.setObject(2, to);
+
+            List<DayCheckIn> days = new ArrayList<>();
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    days.add(new DayCheckIn(
+                            rows.getObject("check_date", LocalDate.class).toString(),
+                            rows.getBoolean("devotional"),
+                            rows.getInt("minutes"),
+                            rows.getString("note")));
+                }
+            }
+            return days;
+        }
+    }
+
+    // Total minutes for each area between two dates, for the chart
+    public List<AreaTime> timePerArea(LocalDate from, LocalDate to) throws SQLException {
+        String sql = """
+                SELECT a.name AS area, COALESCE(SUM(c.minutes), 0) AS minutes
+                FROM areas a
+                LEFT JOIN pillars p ON p.area_id = a.id
+                LEFT JOIN check_ins c ON c.pillar_id = p.id
+                                     AND c.check_date BETWEEN ? AND ?
+                GROUP BY a.id, a.name
+                ORDER BY a.id
+                """;
+
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setObject(1, from);
+            statement.setObject(2, to);
+
+            List<AreaTime> times = new ArrayList<>();
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    times.add(new AreaTime(rows.getString("area"), rows.getInt("minutes")));
+                }
+            }
+            return times;
         }
     }
 }
