@@ -14,7 +14,10 @@
 <body>
   <nav>
     <strong id="year-title">Growth</strong>
-    <a href="/" aria-current="page">Overview</a>
+    <div class="links">
+      <a href="/" aria-current="page">Overview</a>
+      <a href="/goals.html">Goals</a>
+    </div>
     <p id="principle"></p>
     <button type="button" id="theme" class="nav-button"></button>
     <form method="post" action="/logout"><button type="submit" class="nav-button">Log out</button></form>
@@ -30,6 +33,7 @@
         <div><dd id="total-time">0m</dd><dt>invested</dt></div>
         <div><dd id="total-check-ins">0</dd><dt>check-ins</dt></div>
         <div><dd id="total-devotionals">0</dd><dt>devotionals</dt></div>
+        <div><dd id="total-goals">0</dd><dt>goals done</dt></div>
       </dl>
     </header>
 
@@ -77,12 +81,19 @@
         <p class="hint">Tap a day to see it or fill it in.</p>
       </section>
 
+      <section class="panel goals-panel">
+        <h2 id="goals-title">Goals</h2>
+        <ul id="goals"></ul>
+        <a id="left-over-link" class="text-link" href="/goals.html" hidden></a>
+      </section>
+
       <section class="panel notes-panel">
         <h2>What I wrote</h2>
         <ul id="notes"></ul>
       </section>
     </div>
   </main>
+  <script src="/common.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

@@ -51,6 +51,7 @@ body {
     var(--background);
 }
 
+[hidden] { display: none !important; }
 button, input { border: 0; background: none; color: inherit; font: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
@@ -65,8 +66,10 @@ nav {
   border-right: 1px solid var(--line);
 }
 nav strong { max-width: 7em; padding: 0 14px 26px; font-size: 25px; line-height: 1.05; }
+.links { display: grid; }
 nav a { padding: 12px 14px; border-radius: 12px; color: var(--text); text-decoration: none; }
 nav a[aria-current] { background: var(--pink-tint); filter: var(--soft-glow); }
+nav .nav-button:first-of-type { margin-top: auto; }
 nav p { margin-top: auto; padding: 0 14px; color: var(--muted); }
 
 .nav-button { min-height: 44px; text-align: left; padding: 8px 14px; color: var(--muted); }
@@ -90,7 +93,7 @@ dt { color: var(--muted); }
 /* Panels */
 .panels {
   display: grid;
-  grid-template: "check chart calendar" auto "check notes notes" 1fr / 262px minmax(0, 1fr) 240px;
+  grid-template: "check chart chart calendar" auto "check goals notes notes" 1fr / 262px minmax(0, 1fr) minmax(0, 1fr) 240px;
   gap: 16px;
 }
 .panel { padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
@@ -98,6 +101,7 @@ dt { color: var(--muted); }
 .chart-panel { grid-area: chart; container-type: inline-size; }
 .calendar-panel { grid-area: calendar; }
 .notes-panel { grid-area: notes; }
+.goals-panel { grid-area: goals; }
 
 /* Check-in */
 .label { color: var(--muted); }
@@ -209,28 +213,56 @@ li { display: flex; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line
 li:first-child { border: 0; }
 li time { flex: none; width: 54px; color: var(--muted); }
 
+/* Goals */
+.goal { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 2px 0; }
+.goal small, .left-over small { color: var(--muted); font-size: 14px; }
+.tick { display: flex; flex: 1; align-items: center; gap: 12px; min-height: 46px; text-align: left; overflow-wrap: anywhere; }
+.tick i { flex: none; width: 20px; height: 20px; border: 2px solid var(--muted); border-radius: 6px; }
+.tick[aria-checked="true"] i { border-color: var(--done); background: var(--done); }
+.tick[aria-checked="true"] span { color: var(--muted); text-decoration: line-through; }
+.empty { color: var(--muted); }
+.text-link { display: inline-block; margin-top: 10px; color: var(--text); text-underline-offset: 3px; }
+
+.goal-panels { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: start; gap: 16px; }
+.goal-panels .check-in { grid-area: auto; }
+.goal-panels h2 { margin-bottom: 14px; }
+.goal-lists { display: grid; gap: 16px; }
+.goal-lists .hint { margin: -8px 0 0; }
+.line-input { min-height: 44px; margin-bottom: 22px; border-bottom: 1px solid var(--border); }
+.line-input:focus { outline: none; border-color: var(--text); }
+.left-over { display: block; }
+.left-over .chips { margin: 10px 0 4px; }
+.month-buttons button { width: 44px; height: 44px; margin: -10px 0; border-radius: 12px; font-size: 20px; }
+.month-buttons button:not(:disabled):hover { background: var(--tint); }
+.month-buttons button:disabled { opacity: 0.35; cursor: default; }
+
 /* Smaller screens */
 @media (max-width: 1280px) {
-  .panels { grid-template: "check chart" auto "check calendar" auto "notes notes" auto / 262px minmax(0, 1fr); }
+  .panels { grid-template: "check chart" auto "check calendar" auto "goals notes" auto / 262px minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
   body { display: block; }
-  nav { flex-direction: row; padding: 18px 18px 6px; background: none; border: 0; }
+  nav { flex-flow: row wrap; padding: 18px 18px 6px; background: none; border: 0; }
   nav strong { max-width: none; padding: 0; font-size: 20px; }
-  nav a, nav p { display: none; }
+  nav p { display: none; }
+  .links { display: flex; order: 1; flex-basis: 100%; gap: 6px; margin: 8px 0 6px -14px; }
+  nav a { padding: 10px 14px; }
+  nav form { margin-right: -14px; }
+  nav strong { flex: 1; }
   nav strong { margin-right: auto; }
   nav { align-items: center; }
   main { padding: 10px 18px 36px; }
   header { display: block; }
   h1 { font-size: 32px; }
   dl { justify-content: space-between; gap: 12px; margin-top: 18px; text-align: left; }
+  .goal-panels { grid-template-columns: minmax(0, 1fr); }
   .panels { grid-template: none; grid-template-columns: minmax(0, 1fr); }
   .panel { grid-area: auto; padding: 20px; }
   .calendar button { height: 42px; }
 }
 
 /* When the chart is narrow, bars lie on their side so all seven names fit */
-@container (max-width: 440px) {
+@container (max-width: 500px) {
   .chart { height: auto; }
   .line { display: none; }
   .bars { position: static; display: grid; grid-auto-flow: row; gap: 14px; }
@@ -238,4 +270,11 @@ li time { flex: none; width: 54px; color: var(--muted); }
   .bar span { grid-area: 1 / 1; height: auto; padding: 0; }
   .bar i { grid-area: 1 / 2; width: var(--share); max-width: none; height: 16px !important; border-radius: 4px 8px 8px 4px; }
   .bar b { grid-area: 1 / 3; margin: 0; text-align: right; }
+}
+
+/* Covers the yellow Firefox and Chrome put on saved passwords */
+#password:autofill {
+  filter: none;
+  box-shadow: inset 0 0 0 100px light-dark(#ffffff, #1b1122);
+  -webkit-text-fill-color: var(--text);
 }

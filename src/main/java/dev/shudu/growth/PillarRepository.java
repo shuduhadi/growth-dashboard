@@ -16,6 +16,19 @@ public class PillarRepository {
         this.dataSource = dataSource;
     }
 
+    public boolean exists(int id) throws SQLException {
+        String sql = "SELECT 1 FROM pillars WHERE id = ?";
+
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, id);
+            try (ResultSet row = statement.executeQuery()) {
+                return row.next();
+            }
+        }
+    }
+
     public List<Pillar> findByYear(int year) throws SQLException {
         String sql = """
                 SELECT p.id, a.name AS area, p.name, p.position

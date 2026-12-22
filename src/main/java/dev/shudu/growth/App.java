@@ -2,7 +2,9 @@ package dev.shudu.growth;
 
 import io.javalin.Javalin;
 import io.javalin.http.BadRequestResponse;
+import io.javalin.http.Context;
 import io.javalin.http.NotFoundResponse;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
@@ -16,6 +18,7 @@ public class App {
     public static Javalin create(DataSource dataSource, String passwordHash) {
         PillarRepository pillars = new PillarRepository(dataSource);
         CheckInRepository checkIns = new CheckInRepository(dataSource);
+        GoalRepository goals = new GoalRepository(dataSource);
 
         Auth auth = new Auth(passwordHash);
 
@@ -73,7 +76,40 @@ public class App {
             ctx.json(checkIns.findBetween(from, to));
         });
 
+        app.get("/years/{year}/goals", ctx -> {
+            int year = ctx.pathParamAsClass("year", Integer.class).get();
+            ctx.json(goals.findByYear(year));
+        });
+
+        app.post("/goals", ctx -> {
+            GoalInput goal = readGoal(ctx, pillars);
+            ctx.status(201).json(Map.of("id", goals.add(goal)));
+        });
+
+        app.put("/goals/{id}", ctx -> {
+            int id = ctx.pathParamAsClass("id", Integer.class).get();
+            GoalInput goal = readGoal(ctx, pillars);
+            if (!goals.update(id, goal)) {
+                throw new NotFoundResponse("No goal with id " + id);
+            }
+            ctx.json(goal);
+        });
+
         return app;
+    }
+
+    private static GoalInput readGoal(Context ctx, PillarRepository pillars) throws SQLException {
+        GoalInput goal = ctx.bodyValidator(GoalInput.class)
+                .check(g -> g.title() != null && !g.title().isBlank() && g.title().length() <= 200,
+                        "title must be 1 to 200 characters")
+                .check(g -> g.month() == null || (g.month() >= 1 && g.month() <= 12), "month must be 1 to 12")
+                .check(g -> g.pillarId() != null, "pick an area")
+                .get();
+
+        if (!pillars.exists(goal.pillarId())) {
+            throw new BadRequestResponse("That area is not in any plan");
+        }
+        return goal;
     }
 
     private static LocalDate readDate(String text) {

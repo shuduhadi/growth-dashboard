@@ -27,7 +27,7 @@ public class Auth {
         if (PUBLIC_PATHS.contains(ctx.path()) || ctx.sessionAttribute("loggedIn") != null) {
             return;
         }
-        if (ctx.path().equals("/")) {
+        if (ctx.path().equals("/") || ctx.path().endsWith(".html")) {
             ctx.redirect("/login.html");
             ctx.skipRemainingHandlers();
             return;

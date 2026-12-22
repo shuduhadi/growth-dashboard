@@ -1,11 +1,5 @@
-// "today" is the real date, or ?date=2027-01-14 for testing
-const isoDate = (d) => d.toLocaleDateString("en-CA"); // YYYY-MM-DD
-const toDate = (iso) => new Date(`${iso}T00:00`);
-const today = new URLSearchParams(location.search).get("date") || isoDate(new Date());
-const year = today.slice(0, 4);
 const monthStart = `${today.slice(0, 7)}-01`;
 
-const byId = (id) => document.getElementById(id);
 const devotional = byId("devotional");
 const minutes = byId("minutes");
 const slider = byId("slider");
@@ -20,19 +14,6 @@ let pillarId = null;
 let range = "month";
 
 // ---------- small helpers ----------
-
-async function getJson(url, fallback) {
-  const response = await fetch(url);
-  if (response.status === 401) location.href = "/login.html";
-  return response.ok ? response.json() : fallback;
-}
-
-function element(tag, text, className) {
-  const el = document.createElement(tag);
-  if (text !== undefined) el.textContent = text; // never innerHTML: notes are typed in by a person
-  if (className) el.className = className;
-  return el;
-}
 
 function formatMinutes(total) {
   const h = Math.floor(total / 60);
@@ -113,29 +94,22 @@ async function openDay(date) {
 async function saveDay(event) {
   event.preventDefault();
   message.textContent = "Saving...";
-  try {
-    const response = await fetch(`/check-ins/${selectedDate}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        devotional: devotional.getAttribute("aria-checked") === "true",
-        pillarId,
-        minutes: Number(minutes.value),
-        note: note.value.trim() || null,
-      }),
-    });
-    if (response.status === 401) location.href = "/login.html";
-    if (!response.ok) {
-      message.textContent = "That didn’t save. Check your answers and try again.";
-      return;
-    }
-    await loadNumbers();
-    save.classList.add("saved");
-    save.textContent = "Saved";
-    message.textContent = selectedDate === today ? "That’s today done." : "Day filled in.";
-  } catch {
-    message.textContent = "Can’t reach the app. Is the server running?";
+
+  const saved = await sendJson("PUT", `/check-ins/${selectedDate}`, {
+    devotional: devotional.getAttribute("aria-checked") === "true",
+    pillarId,
+    minutes: Number(minutes.value),
+    note: note.value.trim() || null,
+  });
+  if (!saved) {
+    message.textContent = "That didn’t save. Is the server running?";
+    return;
   }
+
+  await loadNumbers();
+  save.classList.add("saved");
+  save.textContent = "Saved";
+  message.textContent = selectedDate === today ? "That’s today done." : "Day filled in.";
 }
 
 // ---------- the rest of the page ----------
@@ -145,12 +119,12 @@ async function loadNumbers() {
   const from = weekStart < monthStart ? weekStart : monthStart;
   checkIns = await getJson(`/check-ins?from=${from}&to=${today}`, []);
 
-  const thisMonth = checkIns.filter((c) => c.date >= monthStart);
+  const monthCheckIns = checkIns.filter((c) => c.date >= monthStart);
   const lastWeek = checkIns.filter((c) => c.date >= weekStart);
 
-  byId("total-time").textContent = formatMinutes(thisMonth.reduce((sum, c) => sum + c.minutes, 0));
-  byId("total-check-ins").textContent = thisMonth.length;
-  byId("total-devotionals").textContent = thisMonth.filter((c) => c.devotional).length;
+  byId("total-time").textContent = formatMinutes(monthCheckIns.reduce((sum, c) => sum + c.minutes, 0));
+  byId("total-check-ins").textContent = monthCheckIns.length;
+  byId("total-devotionals").textContent = monthCheckIns.filter((c) => c.devotional).length;
   byId("summary").textContent =
     `${formatDay(today, { weekday: "long", day: "numeric", month: "long" })}. ` +
     (lastWeek.length ? `You showed up ${lastWeek.length} of the last 7 days.` : "A good day to start.");
@@ -198,6 +172,22 @@ function showNotes() {
   }
 }
 
+async function loadGoals() {
+  const goals = await getJson(`/years/${year}/goals`, []);
+  const monthGoals = goals.filter((g) => g.month === thisMonth);
+  const leftOver = goals.filter(isLeftOver).length;
+
+  byId("total-goals").textContent = `${monthGoals.filter((g) => g.done).length} of ${monthGoals.length}`;
+  byId("goals-title").textContent = `${monthName(thisMonth)} goals`;
+  byId("goals").replaceChildren(...monthGoals.map((goal) => goalItem(goal, loadGoals)));
+  if (monthGoals.length === 0) byId("goals").append(element("li", "No goals for this month yet.", "empty"));
+
+  const link = byId("left-over-link");
+  link.hidden = leftOver === 0;
+  link.search = location.search;
+  link.textContent = `${leftOver} still open from before`;
+}
+
 async function loadChart() {
   const from = { month: monthStart, year: `${year}-01-01`, all: "2000-01-01" }[range];
   const areas = await getJson(`/time?from=${from}&to=${today}`, []);
@@ -240,36 +230,6 @@ function showChosenBar() {
   }
 }
 
-// ---------- light and dark mode ----------
-
-const root = document.documentElement;
-const themeButton = byId("theme");
-
-function currentTheme() {
-  if (root.dataset.theme) return root.dataset.theme;
-  return matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-}
-
-function showThemeButton() {
-  themeButton.textContent = currentTheme() === "dark" ? "Light mode" : "Dark mode";
-}
-
-function switchTheme() {
-  root.dataset.theme = currentTheme() === "dark" ? "light" : "dark";
-  localStorage.setItem("theme", root.dataset.theme);
-  showThemeButton();
-}
-
-themeButton.addEventListener("click", () => {
-  const lessMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (document.startViewTransition && !lessMotion) {
-    document.startViewTransition(switchTheme); // fades between the two
-  } else {
-    switchTheme();
-  }
-});
-showThemeButton();
-
 // ---------- start ----------
 
 devotional.addEventListener("click", () => {
@@ -302,6 +262,7 @@ async function start() {
   pillars = await getJson(`/years/${year}/pillars`, []);
   showPillars();
   await loadNumbers();
+  await loadGoals();
   await openDay(today);
 }
 

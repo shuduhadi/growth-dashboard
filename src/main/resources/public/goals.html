@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Goals</title>
+  <script>
+    // Runs before the page is drawn, so the wrong colours never flash
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  </script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav>
+    <strong>Growth</strong>
+    <div class="links">
+      <a href="/">Overview</a>
+      <a href="/goals.html" aria-current="page">Goals</a>
+    </div>
+    <button type="button" id="theme" class="nav-button"></button>
+    <form method="post" action="/logout"><button type="submit" class="nav-button">Log out</button></form>
+  </nav>
+
+  <main>
+    <header>
+      <div>
+        <h1>Goals</h1>
+        <p id="summary"></p>
+      </div>
+    </header>
+
+    <div class="goal-panels">
+      <form id="form" class="panel check-in">
+        <h2>Add a goal</h2>
+
+        <label class="label" for="title">What do you want to do?</label>
+        <input type="text" id="title" class="line-input" maxlength="200" required autocomplete="off">
+
+        <p class="label">Which area?</p>
+        <div id="pillars" class="chips" role="group" aria-label="Which area?"></div>
+
+        <p class="label">By when?</p>
+        <div id="when" class="chips" role="group" aria-label="By when?"></div>
+
+        <button type="submit" id="save">Add goal</button>
+        <p id="message" role="status"></p>
+      </form>
+
+      <div class="goal-lists">
+        <section id="left-over" class="panel" hidden>
+          <h2>Still open from before</h2>
+          <p class="hint">What would you like to do with these?</p>
+          <ul id="left-over-list"></ul>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 id="month-title"></h2>
+            <div class="month-buttons">
+              <button type="button" id="previous" aria-label="Previous month">←</button>
+              <button type="button" id="next" aria-label="Next month">→</button>
+            </div>
+          </div>
+          <ul id="month-list"></ul>
+        </section>
+
+        <section class="panel">
+          <h2 id="year-heading"></h2>
+          <ul id="year-list"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="/common.js"></script>
+  <script src="/goals.js"></script>
+</body>
+</html>
