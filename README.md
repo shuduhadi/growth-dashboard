@@ -1,23 +1,91 @@
 # Growth Dashboard
 
-A personal growth tracker for daily check-ins, weekly reviews and yearly goals.
+A private growth tracker with a daily check-in that takes under two minutes.
+
+![The dashboard in dark mode, with sample data](docs/dark.png)
 
 ## Why I built it
+
 I've started journals and trackers before and lost track of them. I'm building this one to be hard to abandon: a daily check-in takes under two minutes, and missing a day doesn't mean starting over.
 
 Each year runs on its own template of goals and focus areas, so I can change the plan without rebuilding the app. Every year's history is kept, so I can look back and see how I've grown over time.
 
 I'm also using it to practise building a secure Java backend from scratch, including the database, login, tests and deployment.
 
+## What it does
+
+- **Daily check-in:** devotional, area, time spent and an optional note
+- **Time chart:** minutes per area for the month, the year or all years
+- **Calendar:** see each day, and fill in one you missed
+- **No streaks:** it shows "5 of the last 7 days", so one missed day never resets you to zero
+- **Light and dark mode,** on a phone or a laptop
+
+<img src="docs/light.png" alt="The dashboard in light mode, with sample data" width="68%"> <img src="docs/phone.png" alt="The check-in on a phone" width="21%">
+
+## How it's built
+
+| Part | Choice |
+|---|---|
+| Backend | Java 21, Javalin |
+| Database | PostgreSQL, Flyway migrations, HikariCP |
+| Frontend | HTML, CSS and JavaScript, no framework |
+| Runs as | A systemd service, reached over a private network |
+
+### Areas and pillars
+
+An **area**, like Career, stays the same every year. A **pillar** is what I call that area in one year's plan. The time chart adds up by area, so renaming a pillar next year doesn't break the comparison with this year.
+
+### Security
+
+- Every route needs a login unless it's on a short public list, so new pages are locked by default
+- The password is stored as a bcrypt hash, and five wrong guesses lock the login for a minute
+- The session ID changes at login, and the cookie is `HttpOnly` and `SameSite=Lax`
+- Database queries use prepared statements, and notes are shown as text, never as HTML
+- Nightly backups are encrypted before they are written to disk
+
 ## Run it
 
-Requires Java 21+ and Maven.
+You need Java 21+, Maven and PostgreSQL.
 
-```bash
-mvn compile exec:java
-curl localhost:7070/health
-```
+1. Create a database user and a database:
 
-## Status
+   ```bash
+   sudo -iu postgres createuser --pwprompt growth
+   sudo -iu postgres createdb -O growth growth_dashboard
+   ```
 
-In progress. Next: database and daily check-in.
+2. Make a password hash for the login:
+
+   ```bash
+   mvn -q compile exec:java -Dexec.mainClass=dev.shudu.growth.HashPassword
+   ```
+
+3. Create a `.env` file, with the line from step 2 at the end:
+
+   ```
+   DB_URL=jdbc:postgresql://localhost:5432/growth_dashboard
+   DB_USER=growth
+   DB_PASSWORD='your-database-password'
+   APP_PASSWORD_HASH='...'
+   ```
+
+4. Start it. The tables are created the first time:
+
+   ```bash
+   set -a; source .env; set +a
+   mvn compile exec:java
+   ```
+
+5. In a second terminal, load the example plan:
+
+   ```bash
+   psql -h localhost -U growth growth_dashboard -f examples/plan.sql
+   ```
+
+6. Open <http://localhost:7070/?date=2027-01-14>. The `date` part lets you try any day.
+
+## Next
+
+- Automated tests, run on every push
+- Monthly goals and reflections
+- Copying one year's plan into the next
