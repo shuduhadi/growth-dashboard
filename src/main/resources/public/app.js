@@ -240,6 +240,36 @@ function showChosenBar() {
   }
 }
 
+// ---------- light and dark mode ----------
+
+const root = document.documentElement;
+const themeButton = byId("theme");
+
+function currentTheme() {
+  if (root.dataset.theme) return root.dataset.theme;
+  return matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
+
+function showThemeButton() {
+  themeButton.textContent = currentTheme() === "dark" ? "Light mode" : "Dark mode";
+}
+
+function switchTheme() {
+  root.dataset.theme = currentTheme() === "dark" ? "light" : "dark";
+  localStorage.setItem("theme", root.dataset.theme);
+  showThemeButton();
+}
+
+themeButton.addEventListener("click", () => {
+  const lessMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (document.startViewTransition && !lessMotion) {
+    document.startViewTransition(switchTheme); // fades between the two
+  } else {
+    switchTheme();
+  }
+});
+showThemeButton();
+
 // ---------- start ----------
 
 devotional.addEventListener("click", () => {

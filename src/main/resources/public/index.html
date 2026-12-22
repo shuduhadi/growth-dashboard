@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Growth dashboard</title>
+  <script>
+    // Runs before the page is drawn, so the wrong colours never flash
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  </script>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -11,7 +16,8 @@
     <strong id="year-title">Growth</strong>
     <a href="/" aria-current="page">Overview</a>
     <p id="principle"></p>
-    <form method="post" action="/logout"><button type="submit" class="logout">Log out</button></form>
+    <button type="button" id="theme" class="nav-button"></button>
+    <form method="post" action="/logout"><button type="submit" class="nav-button">Log out</button></form>
   </nav>
 
   <main>
