@@ -102,6 +102,7 @@ function listPanel(options) {
     const text = element("div", undefined, "entry-text");
     text.append(element("span", main || "(empty)"));
     if (small) text.append(element("small", small));
+    if (options.meter) text.append(meter(...options.meter(entry.data)));
 
     if (options.tick) {
       const tick = element("button", undefined, "tick");

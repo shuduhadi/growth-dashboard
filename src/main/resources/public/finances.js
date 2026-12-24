@@ -73,12 +73,14 @@ async function start() {
     fields: [{ key: "name", label: "Saving for", example: "Emergency fund" },
       amount("target", "Target", "5000"), amount("saved", "Saved so far", "500")],
     line: (s) => [s.name, `${rand(s.saved)} of ${rand(s.target)}`],
+    meter: (s) => [s.saved ?? 0, s.target ?? 0],
   });
 
   const debts = listPanel({
     kind: "debt", title: "Debts", one: "a debt", movable: true,
     fields: [{ key: "name", label: "Owed to", example: "Study loan" }, amount("owed", "Amount owed", "10000"),
       amount("paid", "Paid so far", "1000"), amount("monthly", "Paying each month", "500")],
+    meter: (d) => [d.paid ?? 0, d.owed ?? 0],
     line: (d) => [d.name, `${rand((d.owed ?? 0) - (d.paid ?? 0))} left · ${rand(d.monthly)} a month`],
   });
 

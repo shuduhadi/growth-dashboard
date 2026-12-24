@@ -142,6 +142,8 @@ async function start() {
   });
   byId("words").hidden = false;
   byId("areas-panel").hidden = false;
+  byId("copy-panel").hidden = false;
+  byId("to-goals").href = `/goals.html?year=${year}`;
   await showAreas();
 }
 

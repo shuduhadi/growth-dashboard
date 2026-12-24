@@ -23,6 +23,13 @@ function habitTick(habit, day, onChange) {
     const next = ticked ? done.filter((d) => d !== day) : [...done, day];
     if (await saveEntry(habit, { done: next })) onChange();
   });
-  item.append(tick, element("small", habitProgress(habit, day)));
+  const count = element("small", habitProgress(habit, day));
+  item.append(tick, count);
+  const target = habit.data.perWeek;
+  if (target) {
+    count.classList.toggle("met", weekCount(habit, day) >= target);
+    item.classList.add("has-meter");
+    item.append(meter(weekCount(habit, day), target));
+  }
   return item;
 }

@@ -18,9 +18,12 @@ function chip(text, isOn, onClick) {
 }
 
 function showForm() {
-  byId("pillars").replaceChildren(...pillars.map((pillar) =>
-    chip(pillar.area, pillar.id === pillarId, () => { pillarId = pillar.id; showForm(); })));
-  if (pillars.length === 0) byId("pillars").textContent = `There is no ${year} plan yet.`;
+  byId("pillars").replaceChildren(...pillars.map((pillar) => {
+    const button = chip(pillar.area, pillar.id === pillarId, () => { pillarId = pillar.id; showForm(); });
+    button.dataset.area = pillar.area;
+    return button;
+  }));
+  if (pillars.length === 0) byId("pillars").textContent = "No areas yet. Add them in Year setup.";
 
   byId("when").replaceChildren(
     chip(monthName(shownMonth), !forWholeYear, () => { forWholeYear = false; showForm(); }),
@@ -125,6 +128,7 @@ function showLists() {
   byId("summary").textContent = goals.length
     ? `${done} of ${goals.length} done in ${year}.`
     : "Start with one.";
+  if (goals.length) byId("summary").append(meter(done, goals.length));
 }
 
 function showMonth(month) {

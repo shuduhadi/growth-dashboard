@@ -29,12 +29,13 @@ const formatDay = (iso, options) => toDate(iso).toLocaleDateString("en-ZA", opti
 function showPillars() {
   const box = byId("pillars");
   box.replaceChildren();
-  if (pillars.length === 0) box.textContent = `There is no ${year} plan yet.`;
+  if (pillars.length === 0) box.textContent = "No areas yet. Add them in Year setup.";
 
   for (const pillar of pillars) {
     const chip = element("button", pillar.area);
     chip.type = "button";
     chip.dataset.id = pillar.id;
+    chip.dataset.area = pillar.area;
     chip.addEventListener("click", () => {
       choosePillar(pillar.id === pillarId ? null : pillar.id);
       markUnsaved();
