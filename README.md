@@ -19,7 +19,8 @@ I'm also using it to practise building a secure Java backend from scratch, inclu
 - **Calendar:** see each day, and fill in one you missed
 - **Goals:** for a month or the whole year, and the app asks what to do with unfinished ones
 - **Monthly reflection:** a 1 to 5 score for each area and four questions
-- **A new year in one click:** start it from this year's plan
+- **Year setup:** title, principle, vision, mission, areas, a theme for each quarter and a letter to yourself
+- **A new year:** choose what to bring over, and switch back to any past year
 - **No streaks:** it shows "5 of the last 7 days", so one missed day never resets you to zero
 - **Light and dark mode,** on a phone or a laptop
 

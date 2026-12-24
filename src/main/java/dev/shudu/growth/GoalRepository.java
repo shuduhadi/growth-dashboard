@@ -19,7 +19,7 @@ public class GoalRepository {
     // Every goal in a year's plan, except the ones you let go
     public List<Goal> findByYear(int year) throws SQLException {
         String sql = """
-                SELECT g.id, g.pillar_id, a.name AS area, g.month, g.title,
+                SELECT g.id, g.pillar_id, COALESCE(p.label, a.name) AS area, g.carried, g.month, g.title,
                        g.done_on IS NOT NULL AS done, g.dropped
                 FROM goals g
                 JOIN pillars p ON p.id = g.pillar_id
@@ -44,7 +44,8 @@ public class GoalRepository {
                             rows.getObject("month", Integer.class),
                             rows.getString("title"),
                             rows.getBoolean("done"),
-                            rows.getBoolean("dropped")));
+                            rows.getBoolean("dropped"),
+                            rows.getBoolean("carried")));
                 }
             }
             return goals;
@@ -66,6 +67,33 @@ public class GoalRepository {
                 row.next();
                 return row.getInt("id");
             }
+        }
+    }
+
+    // Copies an unfinished goal into a later year, and marks the old one so it isn't asked about again
+    public boolean carry(int id, Carry to) throws SQLException {
+        String copy = """
+                INSERT INTO goals (pillar_id, month, title)
+                SELECT ?, ?, title FROM goals WHERE id = ? AND NOT carried
+                """;
+
+        try (Connection connection = dataSource.getConnection()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement statement = connection.prepareStatement(copy)) {
+                statement.setInt(1, to.pillarId());
+                statement.setObject(2, to.month());
+                statement.setInt(3, id);
+                if (statement.executeUpdate() == 0) {
+                    return false;
+                }
+            }
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "UPDATE goals SET carried = TRUE WHERE id = ?")) {
+                statement.setInt(1, id);
+                statement.executeUpdate();
+            }
+            connection.commit();
+            return true;
         }
     }
 

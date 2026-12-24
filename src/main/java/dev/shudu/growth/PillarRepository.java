@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import javax.sql.DataSource;
 
 public class PillarRepository {
@@ -29,14 +30,111 @@ public class PillarRepository {
         }
     }
 
+    // Adds an area to a year. Returns false if the year already has one with that name.
+    public boolean add(int year, String name) throws SQLException {
+        if (nameTaken(year, name, 0)) {
+            return false;
+        }
+        String area = """
+                INSERT INTO areas (name)
+                SELECT ? WHERE NOT EXISTS (SELECT 1 FROM areas WHERE lower(name) = lower(?))
+                """;
+        String pillar = """
+                INSERT INTO pillars (year_id, area_id, name, position, label)
+                SELECT y.id, a.id, ?, COALESCE((SELECT max(position) FROM pillars WHERE year_id = y.id), 0) + 1, ?
+                FROM years y, areas a
+                WHERE y.year = ? AND lower(a.name) = lower(?)
+                ORDER BY a.id LIMIT 1
+                ON CONFLICT (year_id, area_id) DO UPDATE SET removed = FALSE, label = EXCLUDED.label
+                """;
+
+        try (Connection connection = dataSource.getConnection()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement statement = connection.prepareStatement(area)) {
+                statement.setString(1, name);
+                statement.setString(2, name);
+                statement.executeUpdate();
+            }
+            try (PreparedStatement statement = connection.prepareStatement(pillar)) {
+                statement.setString(1, name);
+                statement.setString(2, name);
+                statement.setInt(3, year);
+                statement.setString(4, name);
+                statement.executeUpdate();
+            }
+            connection.commit();
+            return true;
+        }
+    }
+
+    // The year a pillar belongs to
+    public Optional<Integer> yearOf(int id) throws SQLException {
+        String sql = "SELECT y.year FROM pillars p JOIN years y ON y.id = p.year_id WHERE p.id = ?";
+
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, id);
+            try (ResultSet row = statement.executeQuery()) {
+                return row.next() ? Optional.of(row.getInt("year")) : Optional.empty();
+            }
+        }
+    }
+
+    public boolean nameTaken(int year, String name, int exceptId) throws SQLException {
+        return findByYear(year).stream().anyMatch(p -> p.id() != exceptId && p.area().equalsIgnoreCase(name));
+    }
+
+    // Renames an area for its own year only
+    public void rename(int id, String name) throws SQLException {
+        String sql = "UPDATE pillars SET label = ? WHERE id = ?";
+
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, name);
+            statement.setInt(2, id);
+            statement.executeUpdate();
+        }
+    }
+
+    public void remove(int id) throws SQLException {
+        String sql = "UPDATE pillars SET removed = TRUE WHERE id = ?";
+
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, id);
+            statement.executeUpdate();
+        }
+    }
+
+    public void reorder(int year, List<Integer> ids) throws SQLException {
+        String sql = """
+                UPDATE pillars SET position = ?
+                WHERE id = ? AND year_id = (SELECT id FROM years WHERE year = ?)
+                """;
+
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            for (int i = 0; i < ids.size(); i++) {
+                statement.setInt(1, i + 1);
+                statement.setInt(2, ids.get(i));
+                statement.setInt(3, year);
+                statement.executeUpdate();
+            }
+        }
+    }
+
     public List<Pillar> findByYear(int year) throws SQLException {
         String sql = """
-                SELECT p.id, a.name AS area, p.name, p.position
+                SELECT p.id, COALESCE(p.label, a.name) AS area, p.name, p.position
                 FROM pillars p
                 JOIN areas a ON a.id = p.area_id
                 JOIN years y ON y.id = p.year_id
-                WHERE y.year = ?
-                ORDER BY p.position
+                WHERE y.year = ? AND NOT p.removed
+                ORDER BY p.position, p.id
                 """;
 
         try (Connection connection = dataSource.getConnection();

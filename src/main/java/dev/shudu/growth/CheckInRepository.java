@@ -99,21 +99,27 @@ public class CheckInRepository {
 
     // Total minutes for each area between two dates, for the chart
     public List<AreaTime> timePerArea(LocalDate from, LocalDate to) throws SQLException {
+        // Areas are added up across years, and shown under the name they have in the year of "to"
         String sql = """
-                SELECT a.name AS area, COALESCE(SUM(c.minutes), 0) AS minutes
+                SELECT COALESCE(cur.label, a.name) AS area, COALESCE(SUM(c.minutes), 0) AS minutes
                 FROM areas a
+                LEFT JOIN (SELECT p2.area_id, p2.label, p2.position, p2.removed
+                           FROM pillars p2 JOIN years y ON y.id = p2.year_id
+                           WHERE y.year = ?) cur ON cur.area_id = a.id
                 LEFT JOIN pillars p ON p.area_id = a.id
                 LEFT JOIN check_ins c ON c.pillar_id = p.id
                                      AND c.check_date BETWEEN ? AND ?
-                GROUP BY a.id, a.name
-                ORDER BY a.id
+                GROUP BY a.id, a.name, cur.area_id, cur.label, cur.position, cur.removed
+                HAVING (cur.area_id IS NOT NULL AND NOT cur.removed) OR COALESCE(SUM(c.minutes), 0) > 0
+                ORDER BY cur.position, a.id
                 """;
 
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            statement.setObject(1, from);
-            statement.setObject(2, to);
+            statement.setInt(1, to.getYear());
+            statement.setObject(2, from);
+            statement.setObject(3, to);
 
             List<AreaTime> times = new ArrayList<>();
             try (ResultSet rows = statement.executeQuery()) {

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Year setup</title>
+  <script>
+    // Runs before the page is drawn, so the wrong colours never flash
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  </script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav></nav>
+
+  <main>
+    <header>
+      <div>
+        <h1>Year setup</h1>
+        <p id="summary">Everything here belongs to one year. All of it is optional.</p>
+      </div>
+    </header>
+
+    <div class="stack">
+      <form id="words" class="panel fields" hidden>
+        <h2 id="words-title">This year</h2>
+        <label>Title <input id="title" maxlength="200" placeholder="e.g. The year I build"></label>
+        <label>Principle <input id="principle-input" maxlength="200" placeholder="e.g. Small steps, most days"></label>
+        <label>Vision <textarea id="vision" rows="3" maxlength="5000" placeholder="e.g. By December I want to feel settled and capable"></textarea></label>
+        <label>Mission statement <textarea id="mission" rows="3" maxlength="5000" placeholder="e.g. I want to live with intention and finish what I start"></textarea></label>
+        <h3>Quarters</h3>
+        <div id="quarters" class="fields"></div>
+        <label>Letter to my December self <textarea id="letter" rows="6" maxlength="5000" placeholder="e.g. Dear me, I hope you kept showing up"></textarea></label>
+        <button type="submit" id="save">Save</button>
+        <p id="message" role="status"></p>
+      </form>
+
+      <section id="areas-panel" class="panel" hidden>
+        <h2>Areas</h2>
+        <p class="hint">Renaming or removing one changes this year only. Past entries are kept.</p>
+        <ul id="areas"></ul>
+        <form id="add-area" class="row">
+          <input id="area-name" maxlength="40" required placeholder="e.g. Health" aria-label="New area">
+          <button type="submit" class="text-button">Add area</button>
+        </form>
+        <p id="area-message" role="status"></p>
+      </section>
+
+      <form id="new-year" class="panel fields">
+        <h2>Start a new year</h2>
+        <label>Year <input type="number" id="new-number" min="2000" max="2200" required></label>
+        <label>Bring from <select id="from"></select></label>
+        <fieldset id="bring">
+          <legend>What to bring over. Your entries never come with it.</legend>
+          <label><input type="checkbox" id="bring-words" checked> Title, principle, vision and mission</label>
+          <label><input type="checkbox" id="bring-areas" checked> Areas</label>
+          <label><input type="checkbox" id="bring-goals"> Unfinished goals (needs areas)</label>
+        </fieldset>
+        <button type="submit" class="text-button">Start this year</button>
+        <p id="new-message" role="status"></p>
+      </form>
+    </div>
+  </main>
+  <script src="/common.js"></script>
+  <script src="/setup.js"></script>
+</body>
+</html>

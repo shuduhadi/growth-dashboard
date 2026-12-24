@@ -43,8 +43,12 @@ function leftOverItem(goal) {
   const fromLastYear = lastYear.includes(goal);
   const pillar = fromLastYear ? pillars.find((p) => p.area === goal.area) : null;
   const month = goal.month === null ? null : thisMonth;
-  const move = choose(`Move to ${month === null ? year : monthName(month)}`,
-    pillar ? { month, pillarId: pillar.id } : { month });
+  const move = chip(`Move to ${month === null ? year : monthName(month)}`, false, async () => {
+    const moved = fromLastYear
+      ? await sendJson("POST", `/goals/${goal.id}/carry`, { pillarId: pillar.id, month })
+      : await updateGoal(goal, { month });
+    if (moved) load();
+  });
   if (!fromLastYear || pillar) choices.append(move);
 
   choices.append(
