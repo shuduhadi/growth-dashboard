@@ -250,6 +250,15 @@ class AppTest {
         assertEquals("[]", send("GET", "/years/2027/goals/let-go", null).body());
     }
 
+    @Test
+    void downloadsAWholeYear() throws Exception {
+        assertEquals(401, send("GET", "/years/2027/export", null).statusCode());
+        logIn(PASSWORD);
+        send("POST", "/years/2027/entries/journal", "{\"text\": \"A made-up day\"}");
+        String file = send("GET", "/years/2027/export", null).body();
+        assertTrue(file.contains("My 2027") && file.contains("A made-up day"));
+    }
+
     private void logIn(String password) throws IOException, InterruptedException {
         client.send(request("/login")
                 .header("Content-Type", "application/x-www-form-urlencoded")

@@ -117,6 +117,7 @@ byId("new-year").addEventListener("submit", async (event) => {
 });
 
 async function start() {
+  byId("download").href = `/years/${year}/export`;
   const years = await getJson("/years", []);
   const latest = years.at(-1);
 
