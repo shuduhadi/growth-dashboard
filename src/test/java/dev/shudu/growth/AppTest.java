@@ -186,6 +186,14 @@ class AppTest {
         assertTrue(send("GET", "/years/2027/entries/habit", null).body().contains("2027-01-04"));
     }
 
+    @Test
+    void savesAJournalEntry() throws Exception {
+        logIn(PASSWORD);
+        String body = "{\"date\": \"2027-01-04\", \"area\": \"Faith\", \"text\": \"A made-up day\"}";
+        assertEquals(201, send("POST", "/years/2027/entries/journal", body).statusCode());
+        assertTrue(send("GET", "/years/2027/entries/journal", null).body().contains("A made-up day"));
+    }
+
     private void logIn(String password) throws IOException, InterruptedException {
         client.send(request("/login")
                 .header("Content-Type", "application/x-www-form-urlencoded")
