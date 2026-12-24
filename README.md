@@ -97,6 +97,14 @@ You need Java 21+, Maven and PostgreSQL.
 
 6. Open <http://localhost:7070/?date=2027-01-14>. The `date` part lets you try any day.
 
+## Daily reminder
+
+At 20:00, if you have not checked in, the app can send "Two minutes for today's check-in?" to your phone.
+
+1. Install the **ntfy** app and subscribe to a topic with a long random name. Anyone who knows the name can read it.
+2. Add `NTFY_TOPIC=your-topic-name` to `.env` (and `REMINDER_TIME=20:00` to change the time).
+3. Restart the app.
+
 ## Tests
 
 The tests run on every push. To run them yourself, make an empty database whose name ends in `_test`. The tests wipe it.

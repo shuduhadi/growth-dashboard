@@ -189,5 +189,6 @@ public class App {
     public static void main(String[] args) {
         DataSource dataSource = Database.connect();
         create(dataSource, Database.requireEnv("APP_PASSWORD_HASH")).start("localhost", 7070);
+        Reminder.start(new CheckInRepository(dataSource), System.getenv("NTFY_TOPIC"), System.getenv("REMINDER_TIME"));
     }
 }
