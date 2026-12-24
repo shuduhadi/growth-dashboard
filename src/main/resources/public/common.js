@@ -63,6 +63,12 @@ function goalItem(goal, onChange) {
 // Goals from earlier months that are not done yet
 const isLeftOver = (goal) => goal.month !== null && goal.month < thisMonth && !goal.done;
 
+// Unfinished goals from last year's plan, so December isn't forgotten
+async function lastYearOpen() {
+  const goals = await getJson(`/years/${year - 1}/goals`, []);
+  return goals.filter((g) => !g.done);
+}
+
 // ---------- light and dark mode ----------
 
 const root = document.documentElement;

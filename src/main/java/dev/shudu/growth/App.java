@@ -2,12 +2,16 @@ package dev.shudu.growth;
 
 import io.javalin.Javalin;
 import io.javalin.http.BadRequestResponse;
+import io.javalin.http.ConflictResponse;
 import io.javalin.http.Context;
 import io.javalin.http.NotFoundResponse;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.sql.DataSource;
 import org.eclipse.jetty.http.HttpCookie;
 
@@ -19,6 +23,9 @@ public class App {
         PillarRepository pillars = new PillarRepository(dataSource);
         CheckInRepository checkIns = new CheckInRepository(dataSource);
         GoalRepository goals = new GoalRepository(dataSource);
+
+        YearRepository years = new YearRepository(dataSource);
+        ReflectionRepository reflections = new ReflectionRepository(dataSource);
 
         Auth auth = new Auth(passwordHash);
 
@@ -36,6 +43,57 @@ public class App {
         app.post("/login", auth::login);
         app.post("/logout", auth::logout);
         app.get("/health", ctx -> ctx.json(Map.of("status", "ok")));
+
+        app.get("/years/{year}", ctx -> {
+            int year = ctx.pathParamAsClass("year", Integer.class).get();
+            ctx.json(years.find(year)
+                    .orElseThrow(() -> new NotFoundResponse("No plan for " + year)));
+        });
+
+        app.post("/years/{year}/copy", ctx -> {
+            int year = ctx.pathParamAsClass("year", Integer.class).get();
+            if (years.find(year).isEmpty()) {
+                throw new NotFoundResponse("No plan for " + year);
+            }
+            if (!years.copyToNextYear(year)) {
+                throw new ConflictResponse((year + 1) + " already has a plan");
+            }
+            ctx.status(201).json(Map.of("year", year + 1));
+        });
+
+        app.get("/years/{year}/scores", ctx -> {
+            int year = ctx.pathParamAsClass("year", Integer.class).get();
+            ctx.json(reflections.scoresForYear(year));
+        });
+
+        app.get("/reflections/{year}/{month}", ctx -> {
+            int year = ctx.pathParamAsClass("year", Integer.class).get();
+            ctx.json(reflections.find(year, readMonth(ctx)));
+        });
+
+        app.put("/reflections/{year}/{month}", ctx -> {
+            int year = ctx.pathParamAsClass("year", Integer.class).get();
+            int month = readMonth(ctx);
+            if (years.find(year).isEmpty()) {
+                throw new NotFoundResponse("No plan for " + year);
+            }
+
+            Reflection reflection = ctx.bodyValidator(Reflection.class)
+                    .check(r -> Stream.of(r.proud(), r.challenged(), r.learned(), r.focus())
+                            .allMatch(text -> text == null || text.length() <= 2000),
+                            "answers must be 2000 characters or fewer")
+                    .check(r -> r.scores() != null && r.scores().values().stream()
+                            .allMatch(s -> s != null && s >= 1 && s <= 5), "scores must be 1 to 5")
+                    .get();
+
+            Set<Integer> inPlan = pillars.findByYear(year).stream().map(Pillar::id).collect(Collectors.toSet());
+            if (!inPlan.containsAll(reflection.scores().keySet())) {
+                throw new BadRequestResponse("That pillar is not in the " + year + " plan");
+            }
+
+            reflections.save(year, month, reflection);
+            ctx.json(reflection);
+        });
 
         app.get("/years/{year}/pillars", ctx -> {
             int year = ctx.pathParamAsClass("year", Integer.class).get();
@@ -110,6 +168,12 @@ public class App {
             throw new BadRequestResponse("That area is not in any plan");
         }
         return goal;
+    }
+
+    private static int readMonth(Context ctx) {
+        return ctx.pathParamAsClass("month", Integer.class)
+                .check(m -> m >= 1 && m <= 12, "month must be 1 to 12")
+                .get();
     }
 
     private static LocalDate readDate(String text) {

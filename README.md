@@ -17,6 +17,9 @@ I'm also using it to practise building a secure Java backend from scratch, inclu
 - **Daily check-in:** devotional, area, time spent and an optional note
 - **Time chart:** minutes per area for the month, the year or all years
 - **Calendar:** see each day, and fill in one you missed
+- **Goals:** for a month or the whole year, and the app asks what to do with unfinished ones
+- **Monthly reflection:** a 1 to 5 score for each area and four questions
+- **A new year in one click:** start it from this year's plan
 - **No streaks:** it shows "5 of the last 7 days", so one missed day never resets you to zero
 - **Light and dark mode,** on a phone or a laptop
 
@@ -84,8 +87,12 @@ You need Java 21+, Maven and PostgreSQL.
 
 6. Open <http://localhost:7070/?date=2027-01-14>. The `date` part lets you try any day.
 
-## Next
+## Tests
 
-- Automated tests, run on every push
-- Monthly goals and reflections
-- Copying one year's plan into the next
+The tests run on every push. To run them yourself, make an empty database whose name ends in `_test`. The tests wipe it.
+
+```bash
+sudo -iu postgres createdb -O growth growth_test
+set -a; source .env; set +a
+TEST_DB_URL=jdbc:postgresql://localhost:5432/growth_test mvn test
+```

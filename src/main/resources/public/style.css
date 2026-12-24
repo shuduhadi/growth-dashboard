@@ -52,7 +52,7 @@ body {
 }
 
 [hidden] { display: none !important; }
-button, input { border: 0; background: none; color: inherit; font: inherit; }
+button, input, textarea { border: 0; background: none; color: inherit; font: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 h2 { font-size: 18px; font-weight: 700; }
@@ -235,6 +235,22 @@ li time { flex: none; width: 54px; color: var(--muted); }
 .month-buttons button { width: 44px; height: 44px; margin: -10px 0; border-radius: 12px; font-size: 20px; }
 .month-buttons button:not(:disabled):hover { background: var(--tint); }
 .month-buttons button:disabled { opacity: 0.35; cursor: default; }
+
+/* Reflect */
+.reflect { display: grid; gap: 16px; max-width: 640px; }
+.reflect h2 { margin-bottom: 14px; }
+.reflect .check-in { grid-area: auto; }
+.reflect textarea { margin: 6px 0 18px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; resize: vertical; }
+.reflect textarea:focus { outline: none; border-color: var(--text); }
+.rating { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.reflect .rating .chips { flex-wrap: nowrap; margin: 0; }
+.reflect .rating button { min-width: 40px; min-height: 40px; }
+#ratings { margin: 12px 0 18px; }
+.scores { overflow-x: auto; }
+.scores table { width: 100%; border-collapse: collapse; text-align: center; }
+.scores th, .scores td { padding: 6px; border-top: 1px solid var(--line); }
+.scores th:first-child { text-align: left; }
+.text-button { min-height: 44px; margin-top: 10px; padding: 0 16px; border: 1px solid var(--border); border-radius: 12px; }
 
 /* Smaller screens */
 @media (max-width: 1280px) {

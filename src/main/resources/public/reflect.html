@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monthly reflection</title>
+  <script>
+    // Runs before the page is drawn, so the wrong colours never flash
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  </script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav>
+    <strong>Growth</strong>
+    <div class="links">
+      <a href="/">Overview</a>
+      <a href="/goals.html">Goals</a>
+      <a href="/reflect.html" aria-current="page">Reflect</a>
+    </div>
+    <button type="button" id="theme" class="nav-button"></button>
+    <form method="post" action="/logout"><button type="submit" class="nav-button">Log out</button></form>
+  </nav>
+
+  <main>
+    <header>
+      <div>
+        <h1>Reflect</h1>
+        <p id="summary">The score is information, not a judgement.</p>
+      </div>
+    </header>
+
+    <div class="reflect">
+      <form id="form" class="panel check-in">
+        <div class="panel-head">
+          <h2 id="month-title"></h2>
+          <div class="month-buttons">
+            <button type="button" id="previous" aria-label="Previous month">←</button>
+            <button type="button" id="next" aria-label="Next month">→</button>
+          </div>
+        </div>
+
+        <p class="hint">Rate each area from 1 (needs attention) to 5 (going well).</p>
+        <div id="ratings"></div>
+
+        <label class="label" for="proud">What am I proud of this month?</label>
+        <textarea id="proud" rows="3" maxlength="2000"></textarea>
+        <label class="label" for="challenged">What challenged me?</label>
+        <textarea id="challenged" rows="3" maxlength="2000"></textarea>
+        <label class="label" for="learned">What did I learn about myself or my faith?</label>
+        <textarea id="learned" rows="3" maxlength="2000"></textarea>
+        <label class="label" for="focus">What will I focus on next month?</label>
+        <textarea id="focus" rows="3" maxlength="2000"></textarea>
+
+        <button type="submit" id="save">Save</button>
+        <p id="message" role="status"></p>
+      </form>
+
+      <section class="panel">
+        <h2 id="scores-title">Scores</h2>
+        <div id="scores" class="scores"></div>
+      </section>
+
+      <section class="panel">
+        <h2 id="next-title">Next year</h2>
+        <p class="hint">Start it with the same title, principle and areas. This year stays as it is.</p>
+        <button type="button" id="copy" class="text-button"></button>
+        <p id="copy-message" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <script src="/common.js"></script>
+  <script src="/reflect.js"></script>
+</body>
+</html>

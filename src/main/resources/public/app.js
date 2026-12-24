@@ -175,7 +175,7 @@ function showNotes() {
 async function loadGoals() {
   const goals = await getJson(`/years/${year}/goals`, []);
   const monthGoals = goals.filter((g) => g.month === thisMonth);
-  const leftOver = goals.filter(isLeftOver).length;
+  const leftOver = goals.filter(isLeftOver).length + (await lastYearOpen()).length;
 
   byId("total-goals").textContent = `${monthGoals.filter((g) => g.done).length} of ${monthGoals.length}`;
   byId("goals-title").textContent = `${monthName(thisMonth)} goals`;

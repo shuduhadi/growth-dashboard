@@ -3,6 +3,7 @@ const title = byId("title");
 const message = byId("message");
 
 let goals = [];
+let lastYear = [];           // unfinished goals from the year before
 let pillars = [];
 let pillarId = null;
 let shownMonth = thisMonth;  // the month in the list
@@ -38,16 +39,23 @@ function leftOverItem(goal) {
   const choose = (text, changes) => chip(text, false, async () => {
     if (await updateGoal(goal, changes)) load();
   });
+  // A goal from last year moves to the same area in this year's plan
+  const fromLastYear = lastYear.includes(goal);
+  const pillar = fromLastYear ? pillars.find((p) => p.area === goal.area) : null;
+  const month = goal.month === null ? null : thisMonth;
+  const move = choose(`Move to ${month === null ? year : monthName(month)}`,
+    pillar ? { month, pillarId: pillar.id } : { month });
+  if (!fromLastYear || pillar) choices.append(move);
+
   choices.append(
-    choose(`Move to ${monthName(thisMonth)}`, { month: thisMonth }),
     choose("I did it", { done: true }),
     choose("Let it go", { dropped: true }));
-  item.append(element("p", goal.title), element("small", `${monthName(goal.month)}, ${goal.area}`), choices);
+  item.append(element("p", goal.title), element("small", `${goal.month === null ? "All of" : monthName(goal.month)}${fromLastYear ? ` ${year - 1}` : ""}, ${goal.area}`), choices);
   return item;
 }
 
 function showLists() {
-  const leftOver = goals.filter(isLeftOver);
+  const leftOver = [...lastYear, ...goals.filter(isLeftOver)];
   byId("left-over").hidden = leftOver.length === 0;
   byId("left-over-list").replaceChildren(...leftOver.map(leftOverItem));
 
@@ -74,6 +82,7 @@ function showMonth(month) {
 
 async function load() {
   goals = await getJson(`/years/${year}/goals`, []);
+  lastYear = await lastYearOpen();
   showLists();
 }
 
