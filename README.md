@@ -43,7 +43,7 @@ I'm also using it to practise building a secure Java backend from scratch, inclu
 | Backend | Java 21, Javalin |
 | Database | PostgreSQL, Flyway migrations, HikariCP |
 | Frontend | HTML, CSS and JavaScript, no framework |
-| Runs as | A systemd service, reached over a private network |
+| Runs as | A systemd service, reached over a private network or through HTTPS |
 
 ### Areas and pillars
 
@@ -57,6 +57,8 @@ An **area**, like Career, stays the same every year. A **pillar** is what I call
 - The session ID changes at login, and the cookie is `HttpOnly` and `SameSite=Lax`
 - Database queries use prepared statements, and notes are shown as text, never as HTML
 - Nightly backups are encrypted before they are written to disk
+
+Sign in with Google and running it as a website on Oracle Cloud: see [docs/oracle.md](docs/oracle.md).
 
 ## Run it
 
