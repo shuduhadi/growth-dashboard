@@ -59,7 +59,7 @@ async function start() {
   });
 
   entries = listPanel({
-    kind: "money", title: "Money in and out", one: "an amount",
+    kind: "money", title: "Money in and out", one: "an amount", quick: false,
     fields: [categoryField, amount("amount", "Amount in rand", "150"),
       { key: "note", label: "Note", example: "Taxi" }],
     hidden: () => ({ month }),

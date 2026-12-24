@@ -8,7 +8,7 @@ search.setAttribute("aria-label", "Search the journal");
 async function start() {
   const pillars = await getJson(`/years/${year}/pillars`, []);
   const journal = listPanel({
-    kind: "journal", title: "Entries", one: "an entry",
+    kind: "journal", title: "Entries", one: "an entry", quick: false,
     fields: [
       { key: "date", label: "Date", type: "date" },
       { key: "area", label: "Area", type: "choice", options: pillars.map((p) => p.area) },

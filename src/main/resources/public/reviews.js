@@ -5,7 +5,7 @@ const answers = (data, fields) => fields.filter((f) => f.type === "long" && data
 
 function reviewPanel(kind, title, first, list, heading, extra) {
   const fields = [...first, ...questions(list)];
-  return listPanel({ kind, title, one: "a review", fields, line: (d) => [heading(d), answers(d, fields)], ...extra });
+  return listPanel({ kind, title, one: "a review", quick: false, fields, line: (d) => [heading(d), answers(d, fields)], ...extra });
 }
 
 const panels = [

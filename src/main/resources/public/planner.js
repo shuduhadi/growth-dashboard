@@ -67,7 +67,7 @@ dayPicker.addEventListener("change", () => {
 // ---------- important dates and the month ----------
 
 const events = listPanel({
-  kind: "event", title: "Important dates", one: "a date",
+  kind: "event", title: "Important dates", one: "a date", quick: false,
   fields: [{ key: "date", label: "Date", type: "date" }, { key: "title", label: "What", example: "Exam" }],
   sort: (a, b) => (a.date ?? "").localeCompare(b.date ?? ""),
   line: (e) => [e.title, e.date ? shortDay(e.date) : ""],

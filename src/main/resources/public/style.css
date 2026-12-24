@@ -310,6 +310,12 @@ input[type="search"] { width: 100%; min-height: 44px; padding: 0 12px; border: 1
 .plan-panel { grid-area: plan; }
 .habits-panel { grid-area: habits; }
 .focus-panel { grid-area: focus; }
+/* Adding to a list */
+.adder { margin-top: 10px; }
+.adder .text-button { min-width: 72px; }
+.adder > .text-button { margin: 0; }
+.quiet-button { min-height: 40px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+
 /* Smaller screens */
 @media (max-width: 1280px) {
   .panels { grid-template: "check chart" auto "check calendar" auto "plan habits" auto "focus focus" auto "goals notes" auto / 262px minmax(0, 1fr); }

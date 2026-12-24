@@ -68,8 +68,11 @@ function listPanel(options) {
   const list = element("ul");
   const note = element("p");
   note.setAttribute("role", "status");
-  const add = element("details");
-  add.append(element("summary", `Add ${options.one ?? "one"}`));
+  const add = element("div", undefined, "adder");
+  const addWords = `Add ${options.one ?? "one"}`;
+  // The field you can type straight into. Lists that need more than one line get a button instead.
+  const quick = options.quick === false ? null
+    : fields.find((f) => f.key === options.quick) ?? fields.find((f) => !f.type || f.type === "long");
   panel.append(element("h2", title));
   if (options.hint) panel.append(element("p", options.hint, "hint"));
   panel.append(list, add, note);
@@ -140,7 +143,9 @@ function listPanel(options) {
     let shown = entries.filter((e) => options.filter?.(e.data) ?? true);
     if (options.sort) shown = [...shown].sort((a, b) => options.sort(a.data, b.data));
     list.replaceChildren(...shown.map((entry, i) => item(entry, i, shown)));
-    if (shown.length === 0) list.append(element("li", options.empty ?? "Nothing here yet.", "empty"));
+    const example = (quick ?? fields.find((f) => (!f.type || f.type === "long") && f.example))?.example;
+    const hint = example ? `Nothing yet. For example: “${example}”.` : "Nothing yet. Add your first one.";
+    if (shown.length === 0) list.append(element("li", options.empty ?? hint, "empty"));
     add.hidden = options.limit !== undefined && shown.length >= options.limit;
   }
 
@@ -149,15 +154,63 @@ function listPanel(options) {
     draw();
   }
 
-  function newForm() {
-    const f = form(options.defaults?.() ?? {}, "Add", async (data) => {
-      const saved = await addEntry(kind, { ...options.hidden?.(), ...data });
-      await after(saved);
-      if (saved) { f.replaceWith(newForm()); }
-    });
-    return f;
+  async function create(data) {
+    const saved = await addEntry(kind, { ...options.hidden?.(), ...data });
+    await after(saved);
+    return saved;
   }
-  add.append(newForm());
+
+  // Every field, for when one line isn't enough
+  const full = element("div");
+  full.hidden = true;
+  const toggle = element("button", quick ? "More details" : `+ ${addWords}`, "text-button");
+  toggle.type = "button";
+
+  function showFull(show, typed) {
+    full.hidden = !show;
+    toggle.setAttribute("aria-expanded", show);
+    if (!show) return;
+    const values = { ...options.defaults?.() };
+    if (quick && typed) values[quick.key] = typed;
+    const f = form(values, "Add", async (data) => {
+      if (await create(data)) showFull(false);
+    });
+    full.replaceChildren(f);
+    f.querySelector("input, textarea, select").focus();
+  }
+
+  if (quick) {
+    const line = element("form", undefined, "row");
+    const input = element("input");
+    input.maxLength = 500;
+    input.placeholder = addWords;
+    input.setAttribute("aria-label", addWords);
+    input.enterKeyHint = "done";
+    line.append(input, element("button", "Add", "text-button"));
+    line.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const value = input.value.trim();
+      if (value && await create({ ...options.defaults?.(), [quick.key]: value })) input.value = "";
+    });
+    toggle.addEventListener("click", () => {
+      const open = full.hidden;
+      line.hidden = open;
+      toggle.textContent = open ? "Fewer details" : "More details";
+      showFull(open, input.value.trim());
+      if (!open) input.focus();
+    });
+    // After adding with details, go back to the one line
+    full.addEventListener("submit", () => {
+      line.hidden = false;
+      toggle.textContent = "More details";
+      input.value = "";
+    });
+    toggle.className = "quiet-button";
+    add.append(line, toggle, full);
+  } else {
+    toggle.addEventListener("click", () => showFull(full.hidden));
+    add.append(toggle, full);
+  }
 
   refresh();
   return { panel, refresh, draw };
