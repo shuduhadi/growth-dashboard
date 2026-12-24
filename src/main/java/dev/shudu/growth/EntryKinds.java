@@ -17,6 +17,11 @@ public class EntryKinds {
             Map.entry("event", Map.of("date", Type.DATE, "title", Type.TEXT)),
             Map.entry("habit", Map.of("name", Type.TEXT, "perWeek", Type.NUMBER, "done", Type.DATES)),
             Map.entry("journal", Map.of("date", Type.DATE, "area", Type.TEXT, "text", Type.LONG_TEXT)),
+            Map.entry("reading", Map.of("quarter", Type.NUMBER, "plan", Type.TEXT, "done", Type.FLAG)),
+            Map.entry("passage", Map.of("date", Type.DATE, "reference", Type.TEXT, "notes", Type.LONG_TEXT)),
+            Map.entry("prayer", Map.of("date", Type.DATE, "prayer", Type.LONG_TEXT, "answered", Type.FLAG,
+                    "answer", Type.LONG_TEXT)),
+            Map.entry("church", Map.of("date", Type.DATE, "notes", Type.LONG_TEXT)),
             // more kinds go here
             Map.entry("",Map.of()));
 

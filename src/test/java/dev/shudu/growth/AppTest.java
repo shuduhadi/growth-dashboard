@@ -194,6 +194,15 @@ class AppTest {
         assertTrue(send("GET", "/years/2027/entries/journal", null).body().contains("A made-up day"));
     }
 
+    @Test
+    void keepsAnsweredPrayers() throws Exception {
+        logIn(PASSWORD);
+        send("POST", "/years/2027/entries/prayer", "{\"prayer\": \"Made-up prayer\"}");
+        assertEquals(204, send("PUT", "/entries/1",
+                "{\"prayer\": \"Made-up prayer\", \"answered\": true}").statusCode());
+        assertTrue(send("GET", "/years/2027/entries/prayer", null).body().contains("\"answered\":true"));
+    }
+
     private void logIn(String password) throws IOException, InterruptedException {
         client.send(request("/login")
                 .header("Content-Type", "application/x-www-form-urlencoded")
