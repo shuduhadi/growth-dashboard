@@ -22,6 +22,12 @@ public class EntryKinds {
             Map.entry("prayer", Map.of("date", Type.DATE, "prayer", Type.LONG_TEXT, "answered", Type.FLAG,
                     "answer", Type.LONG_TEXT)),
             Map.entry("church", Map.of("date", Type.DATE, "notes", Type.LONG_TEXT)),
+            Map.entry("application", Map.of("company", Type.TEXT, "role", Type.TEXT, "link", Type.TEXT,
+                    "date", Type.DATE, "status", Type.TEXT, "followUp", Type.DATE)),
+            Map.entry("skill", Map.of("name", Type.TEXT, "level", Type.TEXT)),
+            Map.entry("certification", Map.of("name", Type.TEXT, "status", Type.TEXT, "date", Type.DATE)),
+            Map.entry("project", Map.of("name", Type.TEXT, "link", Type.TEXT, "notes", Type.LONG_TEXT)),
+            Map.entry("interview", Map.of("date", Type.DATE, "company", Type.TEXT, "notes", Type.LONG_TEXT)),
             // more kinds go here
             Map.entry("",Map.of()));
 
