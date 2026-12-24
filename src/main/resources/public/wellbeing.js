@@ -1,7 +1,7 @@
 const scale = (key, label) => ({ key, label, type: "choice", numeric: true, options: ["1", "2", "3", "4", "5"] });
 
 const log = listPanel({
-  kind: "wellbeing", title: "Days", one: "a day",
+  kind: "wellbeing", title: "Days", one: "a day", quick: false,
   fields: [
     { key: "date", label: "Date", type: "date" },
     scale("mood", "Mood (1 low, 5 good)"),
