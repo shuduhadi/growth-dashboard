@@ -28,6 +28,12 @@ public class EntryKinds {
             Map.entry("certification", Map.of("name", Type.TEXT, "status", Type.TEXT, "date", Type.DATE)),
             Map.entry("project", Map.of("name", Type.TEXT, "link", Type.TEXT, "notes", Type.LONG_TEXT)),
             Map.entry("interview", Map.of("date", Type.DATE, "company", Type.TEXT, "notes", Type.LONG_TEXT)),
+            Map.entry("category", Map.of("name", Type.TEXT, "type", Type.TEXT, "budget", Type.NUMBER)),
+            Map.entry("money", Map.of("month", Type.NUMBER, "category", Type.TEXT, "amount", Type.NUMBER,
+                    "note", Type.TEXT)),
+            Map.entry("saving", Map.of("name", Type.TEXT, "target", Type.NUMBER, "saved", Type.NUMBER)),
+            Map.entry("debt", Map.of("name", Type.TEXT, "owed", Type.NUMBER, "paid", Type.NUMBER,
+                    "monthly", Type.NUMBER)),
             // more kinds go here
             Map.entry("",Map.of()));
 

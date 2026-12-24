@@ -211,6 +211,18 @@ class AppTest {
         assertTrue(send("GET", "/years/2027/entries/application", null).body().contains("Acme"));
     }
 
+    @Test
+    void bringsBudgetCategoriesWithoutAmounts() throws Exception {
+        logIn(PASSWORD);
+        send("POST", "/years/2027/entries/category", "{\"name\": \"Transport\", \"budget\": 800}");
+        send("POST", "/years/2027/entries/money", "{\"month\": 1, \"amount\": 150}");
+        send("POST", "/years", "{\"year\": 2028, \"from\": 2027, \"categories\": true}");
+        String next = send("GET", "/years/2028/entries/category", null).body();
+        assertTrue(next.contains("Transport") && !next.contains("800"));
+        assertEquals("[]", send("GET", "/years/2028/entries/money", null).body());
+        assertEquals(400, send("POST", "/years/2027/entries/money", "{\"amount\": -5}").statusCode());
+    }
+
     private void logIn(String password) throws IOException, InterruptedException {
         client.send(request("/login")
                 .header("Content-Type", "application/x-www-form-urlencoded")
