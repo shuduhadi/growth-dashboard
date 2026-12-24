@@ -85,7 +85,7 @@ async function lastYearOpen() {
 // Every page in the app, grouped. A new page only needs a line here.
 const MENU = [
   ["Today", [["/", "Overview"], ["/planner.html", "Planner"], ["/habits.html", "Habits"], ["/journal.html", "Journal"]]],
-  ["Life", [["/faith.html", "Faith"]]],
+  ["Life", [["/faith.html", "Faith"], ["/career.html", "Career"]]],
   ["Review", [["/goals.html", "Goals"], ["/reflect.html", "Reflect"]]],
   ["Setup", [["/setup.html", "Year setup"]]],
 ];

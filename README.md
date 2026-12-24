@@ -25,6 +25,7 @@ I'm also using it to practise building a secure Java backend from scratch, inclu
 - **Habits:** your own, with how many times a week, and one tap to tick
 - **Journal:** dated entries with an area, and search
 - **Faith:** a reading plan by quarter, passages studied, prayers and church notes
+- **Career:** job applications with follow-up dates, skills, certifications, projects and interview notes
 - **No streaks:** it shows "5 of the last 7 days", so one missed day never resets you to zero
 - **Light and dark mode,** on a phone or a laptop
 
