@@ -21,6 +21,7 @@ I'm also using it to practise building a secure Java backend from scratch, inclu
 - **Monthly reflection:** a 1 to 5 score for each area and four questions
 - **Year setup:** title, principle, vision, mission, areas, a theme for each quarter and a letter to yourself
 - **A new year:** choose what to bring over, and switch back to any past year
+- **Planner:** a focus for each weekday, three priorities a week, daily tasks and important dates
 - **No streaks:** it shows "5 of the last 7 days", so one missed day never resets you to zero
 - **Light and dark mode,** on a phone or a laptop
 

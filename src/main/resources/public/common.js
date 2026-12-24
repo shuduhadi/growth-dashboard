@@ -11,6 +11,13 @@ const isThisYear = year === realToday.slice(0, 4);
 const today = isThisYear ? realToday : year < realToday.slice(0, 4) ? `${year}-12-31` : `${year}-01-01`;
 const thisMonth = Number(today.slice(5, 7));
 
+const addDays = (iso, days) => {
+  const d = toDate(iso);
+  d.setDate(d.getDate() + days);
+  return isoDate(d);
+};
+const mondayOf = (iso) => addDays(iso, -((toDate(iso).getDay() + 6) % 7));
+
 const byId = (id) => document.getElementById(id);
 const monthName = (month) => new Date(2000, month - 1).toLocaleDateString("en-ZA", { month: "long" });
 
@@ -77,7 +84,7 @@ async function lastYearOpen() {
 
 // Every page in the app, grouped. A new page only needs a line here.
 const MENU = [
-  ["Today", [["/", "Overview"]]],
+  ["Today", [["/", "Overview"], ["/planner.html", "Planner"]]],
   ["Review", [["/goals.html", "Goals"], ["/reflect.html", "Reflect"]]],
   ["Setup", [["/setup.html", "Year setup"]]],
 ];
@@ -140,7 +147,15 @@ async function fillMenu() {
     location.search = next;
   });
 
-  if (!years.map(String).includes(year)) return;
+  if (!years.map(String).includes(year)) {
+    if (location.pathname === "/setup.html") return;
+    const notice = element("p", `There is no ${year} plan yet. Pick another year in the menu, or `, "panel notice");
+    const link = element("a", "start one");
+    link.href = "/setup.html";
+    notice.append(link, ".");
+    document.querySelector("main").prepend(notice);
+    return;
+  }
   const plan = await getJson(`/years/${year}`, null);
   if (plan?.title) byId("year-title").textContent = plan.title;
   byId("principle").textContent = plan?.principle ?? "";

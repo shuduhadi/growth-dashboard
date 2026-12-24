@@ -105,6 +105,7 @@ byId("new-year").addEventListener("submit", async (event) => {
     words: byId("bring-words").checked,
     areas: byId("bring-areas").checked,
     goals: byId("bring-goals").checked,
+    schedule: byId("bring-schedule").checked,
   });
   if (!saved) {
     byId("new-message").textContent = `That didn’t work. ${number} may already have a plan.`;

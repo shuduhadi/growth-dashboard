@@ -44,6 +44,7 @@ public class App {
         app.get("/health", ctx -> ctx.json(Map.of("status", "ok")));
 
         SetupRoutes.add(app, dataSource);
+        EntryRoutes.add(app, dataSource);
 
         app.get("/years/{year}/scores", ctx -> {
             int year = ctx.pathParamAsClass("year", Integer.class).get();
