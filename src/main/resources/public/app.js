@@ -22,12 +22,6 @@ function formatMinutes(total) {
   return h ? `${h}h` : `${m}m`;
 }
 
-function addDays(iso, days) {
-  const d = toDate(iso);
-  d.setDate(d.getDate() + days);
-  return isoDate(d);
-}
-
 const formatDay = (iso, options) => toDate(iso).toLocaleDateString("en-ZA", options);
 
 // ---------- check-in form ----------

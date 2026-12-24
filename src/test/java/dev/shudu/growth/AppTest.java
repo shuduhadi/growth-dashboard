@@ -146,6 +146,35 @@ class AppTest {
         assertTrue(send("GET", "/years/2027/pillars", null).body().contains("Faith"));
     }
 
+    @Test
+    void addsEditsOrdersAndRemovesEntries() throws Exception {
+        logIn(PASSWORD);
+        String list = "/years/2027/entries/task";
+        assertEquals(201, send("POST", list, "{\"date\": \"2027-01-04\", \"text\": \"First\"}").statusCode());
+        assertEquals(201, send("POST", list, "{\"text\": \"Second\"}").statusCode());
+        assertEquals(204, send("PUT", "/entries/1", "{\"text\": \"Changed\", \"done\": true}").statusCode());
+        assertEquals(204, send("PUT", list + "/order", "{\"ids\": [2, 1]}").statusCode());
+        String saved = send("GET", list, null).body();
+        assertTrue(saved.indexOf("Second") < saved.indexOf("Changed"));
+        assertEquals(204, send("DELETE", "/entries/2", null).statusCode());
+        assertTrue(!send("GET", list, null).body().contains("Second"));
+
+        assertEquals(400, send("POST", list, "{\"date\": \"tomorrow\"}").statusCode());
+        assertEquals(400, send("POST", list, "{\"secret\": \"x\"}").statusCode());
+        assertEquals(404, send("POST", "/years/2027/entries/nothing", "{}").statusCode());
+        assertEquals(404, send("POST", "/years/1999/entries/task", "{}").statusCode());
+    }
+
+    @Test
+    void bringsTheWeeklyScheduleIntoANewYear() throws Exception {
+        logIn(PASSWORD);
+        send("POST", "/years/2027/entries/weekday", "{\"day\": 0, \"focus\": \"Study\"}");
+        send("POST", "/years/2027/entries/task", "{\"text\": \"Old task\"}");
+        send("POST", "/years", "{\"year\": 2028, \"from\": 2027, \"schedule\": true}");
+        assertTrue(send("GET", "/years/2028/entries/weekday", null).body().contains("Study"));
+        assertEquals("[]", send("GET", "/years/2028/entries/task", null).body());
+    }
+
     private void logIn(String password) throws IOException, InterruptedException {
         client.send(request("/login")
                 .header("Content-Type", "application/x-www-form-urlencoded")

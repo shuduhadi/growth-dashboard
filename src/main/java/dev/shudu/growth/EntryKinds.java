@@ -1,0 +1,55 @@
+package dev.shudu.growth;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+import java.util.Map;
+
+// What can be filled in, and which fields each kind has. Every field is optional.
+public class EntryKinds {
+
+    enum Type { TEXT, LONG_TEXT, DATE, DATES, NUMBER, FLAG }
+
+    static final Map<String, Map<String, Type>> KINDS = Map.ofEntries(
+            Map.entry("weekday", Map.of("day", Type.NUMBER, "focus", Type.TEXT)),
+            Map.entry("priority", Map.of("week", Type.DATE, "text", Type.TEXT, "done", Type.FLAG)),
+            Map.entry("task", Map.of("date", Type.DATE, "text", Type.TEXT, "done", Type.FLAG)),
+            Map.entry("event", Map.of("date", Type.DATE, "title", Type.TEXT)),
+            // more kinds go here
+            Map.entry("",Map.of()));
+
+    // Returns what is wrong with the fields, or null if they are fine
+    static String problem(String kind, Map<String, Object> data) {
+        Map<String, Type> fields = KINDS.get(kind);
+        for (Map.Entry<String, Object> field : data.entrySet()) {
+            Type type = fields.get(field.getKey());
+            if (type == null) {
+                return "unknown field " + field.getKey();
+            }
+            if (field.getValue() != null && !fits(type, field.getValue())) {
+                return field.getKey() + " is not valid";
+            }
+        }
+        return null;
+    }
+
+    private static boolean fits(Type type, Object value) {
+        return switch (type) {
+            case TEXT -> value instanceof String text && text.length() <= 500;
+            case LONG_TEXT -> value instanceof String text && text.length() <= 10_000;
+            case DATE -> isDate(value);
+            case DATES -> value instanceof List<?> list && list.size() <= 400 && list.stream().allMatch(EntryKinds::isDate);
+            case NUMBER -> value instanceof Number number && number.doubleValue() >= 0
+                    && number.doubleValue() <= 1_000_000_000;
+            case FLAG -> value instanceof Boolean;
+        };
+    }
+
+    private static boolean isDate(Object value) {
+        try {
+            return value instanceof String text && LocalDate.parse(text) != null;
+        } catch (DateTimeParseException e) {
+            return false;
+        }
+    }
+}

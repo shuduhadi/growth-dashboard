@@ -148,6 +148,9 @@ public class YearRepository {
                     WHERE old.year = ? AND new.year = ? AND NOT p.removed
                     """, from, to);
         }
+        if (request.schedule()) {
+            copyEntries(connection, request, "weekday");
+        }
         // A goal needs an area, so this only finds one when the areas came over too.
         // They arrive as goals for the whole year, ready to be moved to a month.
         if (request.areas() && request.goals()) {
@@ -171,6 +174,27 @@ public class YearRepository {
                     WHERE g.pillar_id = op.id AND old.year = ? AND new.year = ?
                       AND g.done_on IS NULL AND NOT g.dropped
                     """, from, to);
+        }
+    }
+
+    // Copies one kind of list. Fields named in drop are left behind.
+    private static void copyEntries(Connection connection, NewYear request, String kind, String... drop)
+            throws SQLException {
+        String sql = """
+                INSERT INTO entries (year_id, kind, data, position)
+                SELECT new.id, e.kind, e.data - ?::text[], e.position
+                FROM entries e
+                JOIN years old ON old.id = e.year_id
+                CROSS JOIN years new
+                WHERE e.kind = ? AND old.year = ? AND new.year = ?
+                """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setArray(1, connection.createArrayOf("text", drop));
+            statement.setString(2, kind);
+            statement.setInt(3, request.from());
+            statement.setInt(4, request.year());
+            statement.executeUpdate();
         }
     }
 
