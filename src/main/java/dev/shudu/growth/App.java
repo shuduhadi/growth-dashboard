@@ -45,6 +45,7 @@ public class App {
 
         SetupRoutes.add(app, dataSource);
         EntryRoutes.add(app, dataSource);
+        ExportRoutes.add(app, dataSource);
 
         app.get("/years/{year}/scores", ctx -> {
             int year = ctx.pathParamAsClass("year", Integer.class).get();

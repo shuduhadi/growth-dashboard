@@ -30,6 +30,7 @@ I'm also using it to practise building a secure Java backend from scratch, inclu
 - **Wellbeing:** mood, energy, sleep, movement, and what triggered or helped you
 - **Reviews:** weekly, quarterly and yearly, next to the monthly reflection
 - **Progress:** time, scores, goals, habits and savings, year beside year
+- **Download:** a whole year as one file, from Year setup
 - **No streaks:** it shows "5 of the last 7 days", so one missed day never resets you to zero
 - **Light and dark mode,** on a phone or a laptop
 
