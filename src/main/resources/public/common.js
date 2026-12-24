@@ -57,7 +57,7 @@ const updateGoal = (goal, changes) => {
 };
 
 // One goal with a tick box. onChange runs after it saves.
-function goalItem(goal, onChange) {
+function goalItem(goal, onChange, extra) {
   const item = element("li", undefined, "goal");
   const tick = element("button", undefined, "tick");
   tick.type = "button";
@@ -68,6 +68,7 @@ function goalItem(goal, onChange) {
     if (await updateGoal(goal, { done: !goal.done })) onChange();
   });
   item.append(tick, element("small", goal.area));
+  extra?.(item, goal);
   return item;
 }
 
@@ -86,7 +87,7 @@ async function lastYearOpen() {
 const MENU = [
   ["Today", [["/", "Overview"], ["/planner.html", "Planner"], ["/habits.html", "Habits"], ["/journal.html", "Journal"]]],
   ["Life", [["/faith.html", "Faith"], ["/career.html", "Career"], ["/finances.html", "Finances"], ["/wellbeing.html", "Wellbeing"]]],
-  ["Review", [["/goals.html", "Goals"], ["/reflect.html", "Monthly"], ["/reviews.html", "Reviews"]]],
+  ["Review", [["/goals.html", "Goals"], ["/reflect.html", "Monthly"], ["/reviews.html", "Reviews"], ["/progress.html", "Progress"]]],
   ["Setup", [["/setup.html", "Year setup"]]],
 ];
 

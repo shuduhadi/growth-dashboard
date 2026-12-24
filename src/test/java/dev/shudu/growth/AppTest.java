@@ -239,6 +239,17 @@ class AppTest {
         assertTrue(send("GET", "/years/2027/entries/weekly", null).body().contains("Start small"));
     }
 
+    @Test
+    void bringsBackAGoalYouLetGo() throws Exception {
+        logIn(PASSWORD);
+        send("POST", "/goals", "{\"pillarId\": 1, \"title\": \"Read\"}");
+        send("PUT", "/goals/1", "{\"pillarId\": 1, \"title\": \"Read\", \"dropped\": true}");
+        assertTrue(send("GET", "/years/2027/goals/let-go", null).body().contains("Read"));
+        send("PUT", "/goals/1", "{\"pillarId\": 1, \"month\": 3, \"title\": \"Read more\"}");
+        assertTrue(send("GET", "/years/2027/goals", null).body().contains("Read more"));
+        assertEquals("[]", send("GET", "/years/2027/goals/let-go", null).body());
+    }
+
     private void logIn(String password) throws IOException, InterruptedException {
         client.send(request("/login")
                 .header("Content-Type", "application/x-www-form-urlencoded")
