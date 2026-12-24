@@ -33,7 +33,7 @@ function showRatings() {
     return row;
   });
   byId("ratings").replaceChildren(...rows);
-  if (pillars.length === 0) byId("ratings").textContent = `There is no ${shownYear} plan yet.`;
+  if (pillars.length === 0) byId("ratings").textContent = "No areas yet. Add them in Year setup.";
   byId("save").disabled = pillars.length === 0;
 }
 

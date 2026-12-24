@@ -67,7 +67,9 @@ function goalItem(goal, onChange, extra) {
   tick.addEventListener("click", async () => {
     if (await updateGoal(goal, { done: !goal.done })) onChange();
   });
-  item.append(tick, element("small", goal.area));
+  const area = element("small", goal.area);
+  area.dataset.area = goal.area;
+  item.append(tick, area);
   extra?.(item, goal);
   return item;
 }
@@ -79,6 +81,35 @@ const isLeftOver = (goal) => goal.month !== null && goal.month < thisMonth && !g
 async function lastYearOpen() {
   const goals = await getJson(`/years/${year - 1}/goals`, []);
   return goals.filter((g) => !g.done && !g.carried);
+}
+
+// A bar that fills with lilac
+function meter(value, max) {
+  const bar = element("div", undefined, "meter");
+  const fill = element("i");
+  fill.style.width = `${Math.min(100, max > 0 ? (value / max) * 100 : 0)}%`;
+  bar.append(fill);
+  bar.setAttribute("aria-hidden", "true"); // the numbers are always written beside it
+  return bar;
+}
+
+// Shades of pink and lilac, handed out to areas in the order of this year's plan
+// [light mode, dark mode] pairs: the light ones are deeper so they show on white
+const AREA_COLOURS = [
+  "light-dark(#c80f68, #ff4fa3)",
+  "light-dark(#5b3fc4, #b9a2ff)",
+  "light-dark(#8f0a45, #d6247c)",
+  "light-dark(#3f2496, #8a6be0)",
+  "light-dark(#e0559b, #ff9ccb)",
+  "light-dark(#8b6ad9, #dccbff)",
+  "light-dark(#66254a, #a8487c)",
+];
+
+async function colourAreas() {
+  const pillars = await getJson(`/years/${year}/pillars`, []);
+  const sheet = document.head.appendChild(document.createElement("style")).sheet;
+  pillars.forEach((pillar, i) => sheet.insertRule(
+    `[data-area="${CSS.escape(pillar.area)}"] { --area: ${AREA_COLOURS[i % AREA_COLOURS.length]}; }`));
 }
 
 // ---------- menu ----------
@@ -151,6 +182,10 @@ async function fillMenu() {
 
   if (!years.map(String).includes(year)) {
     if (location.pathname === "/setup.html") return;
+    if (years.length === 0) {
+      welcome();
+      return;
+    }
     const notice = element("p", `There is no ${year} plan yet. Pick another year in the menu, or `, "panel notice");
     const link = element("a", "start one");
     link.href = "/setup.html";
@@ -161,10 +196,47 @@ async function fillMenu() {
   const plan = await getJson(`/years/${year}`, null);
   if (plan?.title) byId("year-title").textContent = plan.title;
   byId("principle").textContent = plan?.principle ?? "";
+  if (location.pathname === "/" || location.pathname === "/index.html") await showNextStep();
+}
+
+// Before the first year exists there is nothing to fill in, so show only how to begin
+function welcome() {
+  const card = element("section", undefined, "panel welcome");
+  const steps = element("ol");
+  for (const [title, detail] of [
+    ["Start your year", "One button. Everything else is optional."],
+    ["Add your areas", "The parts of life you care about, like Health or Study."],
+    ["Add a goal or two", "Then check in each day. It takes under two minutes."],
+  ]) {
+    const step = element("li");
+    step.append(element("strong", title), element("span", detail));
+    steps.append(step);
+  }
+  const start = element("a", "Start my year", "button-link");
+  start.href = "/setup.html";
+  card.append(element("h1", "Welcome"), element("p", "This is your space to plan a year and see it add up."), steps, start);
+  document.body.classList.add("first-run");
+  document.querySelector("main").prepend(card);
+}
+
+// Points at whatever is still missing, and goes away by itself
+async function showNextStep() {
+  const pillars = await getJson(`/years/${year}/pillars`, null);
+  if (!pillars) return;
+  let next;
+  if (pillars.length === 0) next = ["Next: add your areas, so you have something to check in on.", "Add areas", "/setup.html"];
+  else if ((await getJson(`/years/${year}/goals`, null))?.length === 0) next = ["Next: add a goal or two.", "Add a goal", "/goals.html"];
+  if (!next) return;
+  const notice = element("p", `${next[0]} `, "panel notice");
+  const link = element("a", next[1]);
+  link.href = next[2] + location.search;
+  notice.append(link);
+  document.querySelector("main").prepend(notice);
 }
 
 buildMenu();
 fillMenu();
+colourAreas();
 
 // ---------- light and dark mode ----------
 
