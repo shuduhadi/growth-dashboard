@@ -23,6 +23,7 @@ I'm also using it to practise building a secure Java backend from scratch, inclu
 - **A new year:** choose what to bring over, and switch back to any past year
 - **Planner:** a focus for each weekday, three priorities a week, daily tasks and important dates
 - **Habits:** your own, with how many times a week, and one tap to tick
+- **Journal:** dated entries with an area, and search
 - **No streaks:** it shows "5 of the last 7 days", so one missed day never resets you to zero
 - **Light and dark mode,** on a phone or a laptop
 
