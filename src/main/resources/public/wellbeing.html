@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wellbeing</title>
+  <script>
+    // Runs before the page is drawn, so the wrong colours never flash
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  </script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav></nav>
+
+  <main>
+    <header>
+      <div>
+        <h1>Wellbeing</h1>
+        <p id="summary">Notice, without judging. Fill in only what you want to.</p>
+      </div>
+    </header>
+
+    <div id="page" class="columns"></div>
+  </main>
+  <script src="/common.js"></script>
+  <script src="/lists.js"></script>
+  <script src="/wellbeing.js"></script>
+</body>
+</html>
