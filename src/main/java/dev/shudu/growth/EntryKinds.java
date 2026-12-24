@@ -37,6 +37,12 @@ public class EntryKinds {
             Map.entry("wellbeing", Map.of("date", Type.DATE, "mood", Type.NUMBER, "energy", Type.NUMBER,
                     "sleep", Type.NUMBER, "movement", Type.TEXT, "triggered", Type.LONG_TEXT,
                     "helped", Type.LONG_TEXT)),
+            Map.entry("weekly", Map.of("week", Type.DATE, "accomplished", Type.LONG_TEXT, "struggled", Type.LONG_TEXT,
+                    "learned", Type.LONG_TEXT, "matched", Type.LONG_TEXT, "improve", Type.LONG_TEXT)),
+            Map.entry("quarterly", Map.of("quarter", Type.NUMBER, "keep", Type.LONG_TEXT, "stop", Type.LONG_TEXT,
+                    "start", Type.LONG_TEXT, "focus", Type.LONG_TEXT)),
+            Map.entry("yearly", Map.of("proud", Type.LONG_TEXT, "hard", Type.LONG_TEXT, "learned", Type.LONG_TEXT,
+                    "next", Type.LONG_TEXT)),
             // more kinds go here
             Map.entry("",Map.of()));
 

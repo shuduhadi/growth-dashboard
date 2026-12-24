@@ -86,7 +86,7 @@ async function lastYearOpen() {
 const MENU = [
   ["Today", [["/", "Overview"], ["/planner.html", "Planner"], ["/habits.html", "Habits"], ["/journal.html", "Journal"]]],
   ["Life", [["/faith.html", "Faith"], ["/career.html", "Career"], ["/finances.html", "Finances"], ["/wellbeing.html", "Wellbeing"]]],
-  ["Review", [["/goals.html", "Goals"], ["/reflect.html", "Reflect"]]],
+  ["Review", [["/goals.html", "Goals"], ["/reflect.html", "Monthly"], ["/reviews.html", "Reviews"]]],
   ["Setup", [["/setup.html", "Year setup"]]],
 ];
 
