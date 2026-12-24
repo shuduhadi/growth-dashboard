@@ -15,6 +15,7 @@ public class EntryKinds {
             Map.entry("priority", Map.of("week", Type.DATE, "text", Type.TEXT, "done", Type.FLAG)),
             Map.entry("task", Map.of("date", Type.DATE, "text", Type.TEXT, "done", Type.FLAG)),
             Map.entry("event", Map.of("date", Type.DATE, "title", Type.TEXT)),
+            Map.entry("habit", Map.of("name", Type.TEXT, "perWeek", Type.NUMBER, "done", Type.DATES)),
             // more kinds go here
             Map.entry("",Map.of()));
 

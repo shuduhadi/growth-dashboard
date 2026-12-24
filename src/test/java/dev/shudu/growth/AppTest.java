@@ -175,6 +175,17 @@ class AppTest {
         assertEquals("[]", send("GET", "/years/2028/entries/task", null).body());
     }
 
+    @Test
+    void bringsHabitsIntoANewYearWithoutTheirTicks() throws Exception {
+        logIn(PASSWORD);
+        send("POST", "/years/2027/entries/habit",
+                "{\"name\": \"Read\", \"perWeek\": 5, \"done\": [\"2027-01-04\"]}");
+        send("POST", "/years", "{\"year\": 2028, \"from\": 2027, \"habits\": true}");
+        String next = send("GET", "/years/2028/entries/habit", null).body();
+        assertTrue(next.contains("Read") && !next.contains("2027-01-04"));
+        assertTrue(send("GET", "/years/2027/entries/habit", null).body().contains("2027-01-04"));
+    }
+
     private void logIn(String password) throws IOException, InterruptedException {
         client.send(request("/login")
                 .header("Content-Type", "application/x-www-form-urlencoded")

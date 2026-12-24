@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Habits</title>
+  <script>
+    // Runs before the page is drawn, so the wrong colours never flash
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  </script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav></nav>
+
+  <main>
+    <header>
+      <div>
+        <h1>Habits</h1>
+        <p id="summary">Tick what you did. A missed day is just a missed day.</p>
+      </div>
+    </header>
+
+    <div id="page" class="columns"></div>
+  </main>
+  <script src="/common.js"></script>
+  <script src="/lists.js"></script>
+  <script src="/habit-ticks.js"></script>
+  <script src="/habits.js"></script>
+</body>
+</html>
