@@ -42,9 +42,7 @@ public class EntryKinds {
             Map.entry("quarterly", Map.of("quarter", Type.NUMBER, "keep", Type.LONG_TEXT, "stop", Type.LONG_TEXT,
                     "start", Type.LONG_TEXT, "focus", Type.LONG_TEXT)),
             Map.entry("yearly", Map.of("proud", Type.LONG_TEXT, "hard", Type.LONG_TEXT, "learned", Type.LONG_TEXT,
-                    "next", Type.LONG_TEXT)),
-            // more kinds go here
-            Map.entry("",Map.of()));
+                    "next", Type.LONG_TEXT)));
 
     // Returns what is wrong with the fields, or null if they are fine
     static String problem(String kind, Map<String, Object> data) {

@@ -38,9 +38,7 @@ public class ExportRoutes {
             file.put("months", months);
             Map<String, List<Entry>> lists = new TreeMap<>();
             for (String kind : EntryKinds.KINDS.keySet()) {
-                if (!kind.isEmpty()) {
-                    lists.put(kind, entries.find(year, kind));
-                }
+                lists.put(kind, entries.find(year, kind));
             }
             file.put("lists", lists);
 
