@@ -29,6 +29,7 @@ I'm also using it to practise building a secure Java backend from scratch, inclu
 - **Finances:** income and expenses by category, budget against actual, savings goals and debts, in rand
 - **Wellbeing:** mood, energy, sleep, movement, and what triggered or helped you
 - **Reviews:** weekly, quarterly and yearly, next to the monthly reflection
+- **Progress:** time, scores, goals, habits and savings, year beside year
 - **No streaks:** it shows "5 of the last 7 days", so one missed day never resets you to zero
 - **Light and dark mode,** on a phone or a laptop
 

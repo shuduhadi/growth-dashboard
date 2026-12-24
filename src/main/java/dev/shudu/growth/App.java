@@ -124,6 +124,11 @@ public class App {
             ctx.json(goals.findByYear(year));
         });
 
+        app.get("/years/{year}/goals/let-go", ctx -> {
+            int year = ctx.pathParamAsClass("year", Integer.class).get();
+            ctx.json(goals.findLetGo(year));
+        });
+
         app.post("/goals", ctx -> {
             GoalInput goal = readGoal(ctx, pillars);
             ctx.status(201).json(Map.of("id", goals.add(goal)));

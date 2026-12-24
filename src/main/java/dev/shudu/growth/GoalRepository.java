@@ -18,6 +18,14 @@ public class GoalRepository {
 
     // Every goal in a year's plan, except the ones you let go
     public List<Goal> findByYear(int year) throws SQLException {
+        return find(year, false);
+    }
+
+    public List<Goal> findLetGo(int year) throws SQLException {
+        return find(year, true);
+    }
+
+    private List<Goal> find(int year, boolean letGo) throws SQLException {
         String sql = """
                 SELECT g.id, g.pillar_id, COALESCE(p.label, a.name) AS area, g.carried, g.month, g.title,
                        g.done_on IS NOT NULL AS done, g.dropped
@@ -25,7 +33,7 @@ public class GoalRepository {
                 JOIN pillars p ON p.id = g.pillar_id
                 JOIN areas a ON a.id = p.area_id
                 JOIN years y ON y.id = p.year_id
-                WHERE y.year = ? AND NOT g.dropped
+                WHERE y.year = ? AND g.dropped = ?
                 ORDER BY g.month, g.id
                 """;
 
@@ -33,6 +41,7 @@ public class GoalRepository {
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setInt(1, year);
+            statement.setBoolean(2, letGo);
 
             List<Goal> goals = new ArrayList<>();
             try (ResultSet rows = statement.executeQuery()) {

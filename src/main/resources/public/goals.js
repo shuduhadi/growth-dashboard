@@ -28,8 +28,57 @@ function showForm() {
 }
 
 function fillList(id, items, emptyText) {
-  byId(id).replaceChildren(...items.map((goal) => goalItem(goal, load)));
+  byId(id).replaceChildren(...items.map((goal) => goalItem(goal, load, addEditButton)));
   if (items.length === 0) byId(id).append(element("li", emptyText, "empty"));
+}
+
+// Change a goal's title, area or month, without leaving the list
+function addEditButton(item, goal) {
+  const button = element("button", "✎", "icon-button");
+  button.type = "button";
+  button.setAttribute("aria-label", `Edit ${goal.title}`);
+  button.addEventListener("click", () => {
+    const form = element("form", undefined, "fields");
+    const name = element("input");
+    name.value = goal.title;
+    name.required = true;
+    name.maxLength = 200;
+    name.setAttribute("aria-label", "Goal");
+    const area = element("select");
+    area.setAttribute("aria-label", "Area");
+    for (const p of pillars) area.add(new Option(p.area, p.id, false, p.id === goal.pillarId));
+    const when = element("select");
+    when.setAttribute("aria-label", "Month");
+    when.add(new Option(`All of ${year}`, ""));
+    for (let m = 1; m <= 12; m++) when.add(new Option(monthName(m), m, false, m === goal.month));
+    form.append(name, area, when, element("button", "Save", "text-button"));
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const saved = await updateGoal(goal, {
+        title: name.value,
+        pillarId: Number(area.value),
+        month: when.value ? Number(when.value) : null,
+      });
+      if (saved) load();
+    });
+    item.replaceChildren(form);
+  });
+  item.append(button);
+}
+
+async function showLetGo() {
+  const letGo = await getJson(`/years/${year}/goals/let-go`, []);
+  byId("let-go").hidden = letGo.length === 0;
+  byId("let-go-list").replaceChildren(...letGo.map((goal) => {
+    const item = element("li", undefined, "goal");
+    const back = element("button", "Bring back", "text-button");
+    back.type = "button";
+    back.addEventListener("click", async () => {
+      if (await updateGoal(goal, { dropped: false })) load();
+    });
+    item.append(element("span", goal.title), back);
+    return item;
+  }));
 }
 
 // An unfinished goal, with the choices for what happens to it
@@ -87,6 +136,7 @@ function showMonth(month) {
 async function load() {
   goals = await getJson(`/years/${year}/goals`, []);
   lastYear = await lastYearOpen();
+  showLetGo();
   showLists();
 }
 
