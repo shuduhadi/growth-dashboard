@@ -259,6 +259,45 @@ class AppTest {
         assertTrue(file.contains("My 2027") && file.contains("A made-up day"));
     }
 
+    @Test
+    void changesAndRecoversThePassword() throws Exception {
+        assertEquals(401, form("/password", "current=" + PASSWORD + "&password=a-brand-new-one").statusCode());
+        logIn(PASSWORD);
+        assertEquals(400, form("/password", "current=nope&password=a-brand-new-one").statusCode());
+        assertEquals(400, form("/password", "current=" + PASSWORD + "&password=short").statusCode());
+        String code = codeIn(form("/password", "current=" + PASSWORD + "&password=a-brand-new-one").body());
+
+        form("/logout", "");
+        logIn(PASSWORD);
+        assertEquals(401, send("GET", "/years/2027", null).statusCode());
+
+        // The code works once, typed loosely
+        String typed = code.replace("-", "").toLowerCase();
+        String next = codeIn(form("/recover", "code=" + typed + "&password=another-new-one").body());
+        assertEquals(400, form("/recover", "code=" + typed + "&password=third-password").statusCode());
+        assertEquals(200, send("GET", "/years/2027", null).statusCode());
+        assertTrue(!next.equals(code));
+        form("/logout", "");
+        logIn("another-new-one");
+        assertEquals(200, send("GET", "/years/2027", null).statusCode());
+    }
+
+    @Test
+    void cannotRecoverWithoutACode() throws Exception {
+        assertEquals(400, form("/recover", "code=&password=another-new-one").statusCode());
+    }
+
+    private HttpResponse<String> form(String path, String body) throws IOException, InterruptedException {
+        return client.send(request(path)
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static String codeIn(String json) {
+        return json.replaceAll(".*\"recoveryCode\":\"([^\"]+)\".*", "$1");
+    }
+
     private void logIn(String password) throws IOException, InterruptedException {
         client.send(request("/login")
                 .header("Content-Type", "application/x-www-form-urlencoded")

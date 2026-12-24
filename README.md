@@ -53,6 +53,7 @@ An **area**, like Career, stays the same every year. A **pillar** is what I call
 
 - Every route needs a login unless it's on a short public list, so new pages are locked by default
 - The password is stored as a bcrypt hash, and five wrong guesses lock the login for a minute
+- Changing the password gives a one-time recovery code, and logs out other devices
 - The session ID changes at login, and the cookie is `HttpOnly` and `SameSite=Lax`
 - Database queries use prepared statements, and notes are shown as text, never as HTML
 - Nightly backups are encrypted before they are written to disk
@@ -97,6 +98,10 @@ You need Java 21+, Maven and PostgreSQL.
    ```
 
 6. Open <http://localhost:7070/?date=2027-01-14>. The `date` part lets you try any day.
+
+## Password
+
+The password in `.env` is only the first one. Change it under **Password** in the menu, and write down the recovery code it shows. If you forget the password, use **Forgot password?** on the login page. If the code is lost too, run `./scripts/reset-password.sh` on the laptop.
 
 ## Daily reminder
 

@@ -26,7 +26,7 @@ public class App {
         YearRepository years = new YearRepository(dataSource);
         ReflectionRepository reflections = new ReflectionRepository(dataSource);
 
-        Auth auth = new Auth(passwordHash);
+        Auth auth = new Auth(new LoginRepository(dataSource), passwordHash);
 
         Javalin app = Javalin.create(config -> {
             config.staticFiles.add("/public");
@@ -41,6 +41,8 @@ public class App {
         app.before(auth::guard);
         app.post("/login", auth::login);
         app.post("/logout", auth::logout);
+        app.post("/password", auth::changePassword);
+        app.post("/recover", auth::recover);
         app.get("/health", ctx -> ctx.json(Map.of("status", "ok")));
 
         SetupRoutes.add(app, dataSource);

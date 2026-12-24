@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forgot password</title>
+  <script>
+    // Runs before the page is drawn, so the wrong colours never flash
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  </script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="login">
+  <form id="password-form" class="panel fields" data-action="/recover">
+    <h1>Forgot password</h1>
+    <p class="hint">No code? On your laptop, run scripts/reset-password.sh in the app folder.</p>
+    <label>Recovery code <input name="code" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX" required></label>
+    <label>New password <input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+    <label>New password again <input type="password" id="again" autocomplete="new-password" required></label>
+    <button type="submit" id="save">Save new password</button>
+    <p id="message" role="alert"></p>
+    <a class="text-link" href="/login.html">Back to log in</a>
+  </form>
+  <section id="done" class="panel" hidden>
+    <h1>Password saved</h1>
+    <p>This is your recovery code. Write it down and keep it somewhere safe. It is shown only once.</p>
+    <p id="code"></p>
+    <p class="hint">If you forget your password, this code lets you set a new one. Any older code no longer works.</p>
+    <a class="text-link" href="/">I’ve saved it, open my year</a>
+  </section>
+  <script src="/password.js"></script>
+</body>
+</html>
