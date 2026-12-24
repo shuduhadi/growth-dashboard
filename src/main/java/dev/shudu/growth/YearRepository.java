@@ -154,6 +154,9 @@ public class YearRepository {
         if (request.habits()) {
             copyEntries(connection, request, "habit", "done");
         }
+        if (request.categories()) {
+            copyEntries(connection, request, "category", "budget");
+        }
         // A goal needs an area, so this only finds one when the areas came over too.
         // They arrive as goals for the whole year, ready to be moved to a month.
         if (request.areas() && request.goals()) {

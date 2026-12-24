@@ -302,6 +302,8 @@ details .fields { margin-top: 8px; }
 .columns.single { columns: 1; max-width: 720px; }
 input[type="search"] { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; }
 
+.columns select, #page select { min-height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: 12px; }
+.scores td { white-space: nowrap; }
 /* Smaller screens */
 @media (max-width: 1280px) {
   .panels { grid-template: "check chart" auto "check calendar" auto "goals notes" auto / 262px minmax(0, 1fr); }
