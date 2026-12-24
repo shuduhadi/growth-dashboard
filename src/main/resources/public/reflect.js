@@ -98,17 +98,6 @@ byId("form").addEventListener("submit", async (event) => {
   showScores();
 });
 
-const copy = byId("copy");
-const nextYear = Number(year) + 1;
-copy.textContent = `Start ${nextYear} from this plan`;
-copy.addEventListener("click", async () => {
-  if (!confirm(`Create the ${nextYear} plan from ${year}?`)) return;
-  const saved = await sendJson("POST", `/years/${year}/copy`, {});
-  byId("copy-message").textContent = saved
-    ? `${nextYear} is ready.`
-    : `That didn’t work. ${nextYear} may already have a plan.`;
-});
-
 // In the first week of a month, you're usually looking back at the one before
 async function start() {
   const day = Number(today.slice(8, 10));

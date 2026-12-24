@@ -100,12 +100,50 @@ class AppTest {
     }
 
     @Test
-    void copiesAYearOnce() throws Exception {
+    void startsAYearWithOnlyWhatWasAskedFor() throws Exception {
         logIn(PASSWORD);
-        assertEquals(201, send("POST", "/years/2027/copy", "{}").statusCode());
+        send("POST", "/goals", "{\"pillarId\": 1, \"month\": 12, \"title\": \"Read\"}");
+        send("PUT", "/check-ins/2027-01-14", "{\"pillarId\": 1, \"minutes\": 30}");
+
+        String copy = "{\"year\": 2028, \"from\": 2027, \"words\": true, \"areas\": true, \"goals\": true}";
+        assertEquals(201, send("POST", "/years", copy).statusCode());
+        assertEquals(409, send("POST", "/years", copy).statusCode());
+
         assertTrue(send("GET", "/years/2028", null).body().contains("My 2028"));
-        assertTrue(send("GET", "/years/2028/pillars", null).body().contains("Quiet time"));
-        assertEquals(409, send("POST", "/years/2027/copy", "{}").statusCode());
+        assertTrue(send("GET", "/years/2028/pillars", null).body().contains("Faith"));
+        assertTrue(send("GET", "/years/2028/goals", null).body().contains("Read"));
+        assertTrue(send("GET", "/years/2027/goals", null).body().contains("\"carried\":true"));
+        assertTrue(send("GET", "/time?from=2028-01-01&to=2028-12-31", null).body().contains("\"minutes\":0"));
+    }
+
+    @Test
+    void savesTheYearSetup() throws Exception {
+        logIn(PASSWORD);
+        String body = """
+                {"title": "Build", "vision": "Calm", "letter": "Hello", "quarters":
+                 [{"theme": "Start"}, {}, {}, {"focus": "Rest"}]}""";
+        assertEquals(204, send("PUT", "/years/2027", body).statusCode());
+        String saved = send("GET", "/years/2027", null).body();
+        assertTrue(saved.contains("Calm") && saved.contains("Start") && saved.contains("Rest"));
+        assertEquals(404, send("PUT", "/years/1999", body).statusCode());
+    }
+
+    @Test
+    void changingOneYearsAreasLeavesOthersAlone() throws Exception {
+        logIn(PASSWORD);
+        send("POST", "/years", "{\"year\": 2028, \"from\": 2027, \"areas\": true}");
+        assertEquals(204, send("PUT", "/areas/2", "{\"name\": \"Prayer\"}").statusCode());
+        assertEquals(201, send("POST", "/years/2028/areas", "{\"name\": \"Health\"}").statusCode());
+        assertEquals(409, send("POST", "/years/2028/areas", "{\"name\": \"health\"}").statusCode());
+        assertEquals(204, send("PUT", "/years/2028/areas/order", "{\"ids\": [3, 2]}").statusCode());
+
+        String next = send("GET", "/years/2028/pillars", null).body();
+        assertTrue(next.indexOf("Health") < next.indexOf("Prayer"));
+        assertTrue(send("GET", "/years/2027/pillars", null).body().contains("\"area\":\"Faith\""));
+
+        assertEquals(204, send("DELETE", "/areas/2", null).statusCode());
+        assertTrue(!send("GET", "/years/2028/pillars", null).body().contains("Prayer"));
+        assertTrue(send("GET", "/years/2027/pillars", null).body().contains("Faith"));
     }
 
     private void logIn(String password) throws IOException, InterruptedException {

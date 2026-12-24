@@ -3,8 +3,12 @@
 // "today" is the real date, or ?date=2027-01-14 for testing
 const isoDate = (d) => d.toLocaleDateString("en-CA"); // YYYY-MM-DD
 const toDate = (iso) => new Date(`${iso}T00:00`);
-const today = new URLSearchParams(location.search).get("date") || isoDate(new Date());
-const year = today.slice(0, 4);
+const query = new URLSearchParams(location.search);
+const realToday = query.get("date") || isoDate(new Date());
+// The year switcher adds ?year=. A past year opens on its last day, a later one on its first.
+const year = query.get("year") || realToday.slice(0, 4);
+const isThisYear = year === realToday.slice(0, 4);
+const today = isThisYear ? realToday : year < realToday.slice(0, 4) ? `${year}-12-31` : `${year}-01-01`;
 const thisMonth = Number(today.slice(5, 7));
 
 const byId = (id) => document.getElementById(id);
@@ -66,8 +70,84 @@ const isLeftOver = (goal) => goal.month !== null && goal.month < thisMonth && !g
 // Unfinished goals from last year's plan, so December isn't forgotten
 async function lastYearOpen() {
   const goals = await getJson(`/years/${year - 1}/goals`, []);
-  return goals.filter((g) => !g.done);
+  return goals.filter((g) => !g.done && !g.carried);
 }
+
+// ---------- menu ----------
+
+// Every page in the app, grouped. A new page only needs a line here.
+const MENU = [
+  ["Today", [["/", "Overview"]]],
+  ["Review", [["/goals.html", "Goals"], ["/reflect.html", "Reflect"]]],
+  ["Setup", [["/setup.html", "Year setup"]]],
+];
+
+function navButton(text) {
+  const button = element("button", text, "nav-button");
+  button.type = "button";
+  return button;
+}
+
+function buildMenu() {
+  const nav = document.querySelector("nav");
+  const name = element("strong", "Growth");
+  name.id = "year-title";
+
+  const open = navButton("Menu");
+  open.id = "menu";
+  open.setAttribute("aria-expanded", "false");
+
+  const picker = element("select");
+  picker.id = "year-picker";
+  picker.setAttribute("aria-label", "Year");
+
+  const links = element("div", undefined, "links");
+  const here = location.pathname === "/index.html" ? "/" : location.pathname;
+  for (const [group, pages] of MENU) {
+    links.append(element("h3", group));
+    for (const [path, label] of pages) {
+      const link = element("a", label);
+      link.href = path + location.search;
+      if (path === here) link.setAttribute("aria-current", "page");
+      links.append(link);
+    }
+  }
+  open.addEventListener("click", () => {
+    open.setAttribute("aria-expanded", nav.classList.toggle("open"));
+  });
+
+  const principle = element("p");
+  principle.id = "principle";
+  const theme = navButton("");
+  theme.id = "theme";
+  const logout = element("form");
+  logout.method = "post";
+  logout.action = "/logout";
+  const out = element("button", "Log out", "nav-button");
+  logout.append(out);
+  nav.replaceChildren(name, open, picker, links, principle, theme, logout);
+}
+
+async function fillMenu() {
+  const years = await getJson("/years", []);
+  const picker = byId("year-picker");
+  for (const y of [...new Set([...years.map(String), year])].sort()) {
+    picker.add(new Option(y, y, false, y === year));
+  }
+  picker.addEventListener("change", () => {
+    const next = new URLSearchParams(location.search);
+    next.set("year", picker.value);
+    location.search = next;
+  });
+
+  if (!years.map(String).includes(year)) return;
+  const plan = await getJson(`/years/${year}`, null);
+  if (plan?.title) byId("year-title").textContent = plan.title;
+  byId("principle").textContent = plan?.principle ?? "";
+}
+
+buildMenu();
+fillMenu();
 
 // ---------- light and dark mode ----------
 
@@ -98,6 +178,3 @@ themeButton.addEventListener("click", () => {
   }
 });
 showThemeButton();
-
-// Keep ?date= when moving between pages, so testing stays on the same day
-for (const link of document.querySelectorAll("nav a")) link.search = location.search;

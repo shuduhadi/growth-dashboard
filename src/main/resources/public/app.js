@@ -71,7 +71,7 @@ function fitMinutes() {
 
 function markUnsaved() {
   save.classList.remove("saved");
-  save.textContent = selectedDate === today ? "Save today" : "Save this day";
+  save.textContent = selectedDate === today && isThisYear ? "Save today" : "Save this day";
   message.textContent = "";
 }
 
@@ -79,7 +79,7 @@ async function openDay(date) {
   selectedDate = date;
   const saved = await getJson(`/check-ins/${date}`, null);
 
-  byId("form-title").textContent = date === today
+  byId("form-title").textContent = date === today && isThisYear
     ? "Today’s check-in"
     : formatDay(date, { weekday: "long", day: "numeric", month: "long" });
   devotional.setAttribute("aria-checked", saved?.devotional ?? false);
@@ -109,7 +109,7 @@ async function saveDay(event) {
   await loadNumbers();
   save.classList.add("saved");
   save.textContent = "Saved";
-  message.textContent = selectedDate === today ? "That’s today done." : "Day filled in.";
+  message.textContent = selectedDate === today && isThisYear ? "That’s today done." : "Day filled in.";
 }
 
 // ---------- the rest of the page ----------
@@ -254,11 +254,6 @@ async function start() {
   const hour = new Date().getHours();
   byId("greeting").textContent = `${hour < 12 ? "Morning" : hour < 18 ? "Afternoon" : "Evening"}, Shudu`;
 
-  const plan = await getJson(`/years/${year}`, null);
-  if (plan) {
-    byId("year-title").textContent = plan.title;
-    byId("principle").textContent = plan.principle ?? "";
-  }
   pillars = await getJson(`/years/${year}/pillars`, []);
   showPillars();
   await loadNumbers();

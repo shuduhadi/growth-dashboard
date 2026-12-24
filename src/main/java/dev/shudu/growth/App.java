@@ -2,7 +2,6 @@ package dev.shudu.growth;
 
 import io.javalin.Javalin;
 import io.javalin.http.BadRequestResponse;
-import io.javalin.http.ConflictResponse;
 import io.javalin.http.Context;
 import io.javalin.http.NotFoundResponse;
 import java.sql.SQLException;
@@ -44,22 +43,7 @@ public class App {
         app.post("/logout", auth::logout);
         app.get("/health", ctx -> ctx.json(Map.of("status", "ok")));
 
-        app.get("/years/{year}", ctx -> {
-            int year = ctx.pathParamAsClass("year", Integer.class).get();
-            ctx.json(years.find(year)
-                    .orElseThrow(() -> new NotFoundResponse("No plan for " + year)));
-        });
-
-        app.post("/years/{year}/copy", ctx -> {
-            int year = ctx.pathParamAsClass("year", Integer.class).get();
-            if (years.find(year).isEmpty()) {
-                throw new NotFoundResponse("No plan for " + year);
-            }
-            if (!years.copyToNextYear(year)) {
-                throw new ConflictResponse((year + 1) + " already has a plan");
-            }
-            ctx.status(201).json(Map.of("year", year + 1));
-        });
+        SetupRoutes.add(app, dataSource);
 
         app.get("/years/{year}/scores", ctx -> {
             int year = ctx.pathParamAsClass("year", Integer.class).get();
@@ -142,6 +126,18 @@ public class App {
         app.post("/goals", ctx -> {
             GoalInput goal = readGoal(ctx, pillars);
             ctx.status(201).json(Map.of("id", goals.add(goal)));
+        });
+
+        app.post("/goals/{id}/carry", ctx -> {
+            int id = ctx.pathParamAsClass("id", Integer.class).get();
+            Carry to = ctx.bodyValidator(Carry.class)
+                    .check(c -> c.pillarId() != null && (c.month() == null || (c.month() >= 1 && c.month() <= 12)),
+                            "pick an area and a month")
+                    .get();
+            if (!pillars.exists(to.pillarId()) || !goals.carry(id, to)) {
+                throw new NotFoundResponse("Nothing to carry over");
+            }
+            ctx.status(201);
         });
 
         app.put("/goals/{id}", ctx -> {
