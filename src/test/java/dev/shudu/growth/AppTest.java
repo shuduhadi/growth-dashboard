@@ -223,6 +223,14 @@ class AppTest {
         assertEquals(400, send("POST", "/years/2027/entries/money", "{\"amount\": -5}").statusCode());
     }
 
+    @Test
+    void savesAWellbeingDay() throws Exception {
+        logIn(PASSWORD);
+        String body = "{\"date\": \"2027-01-04\", \"mood\": 4, \"sleep\": 7.5}";
+        assertEquals(201, send("POST", "/years/2027/entries/wellbeing", body).statusCode());
+        assertTrue(send("GET", "/years/2027/entries/wellbeing", null).body().contains("7.5"));
+    }
+
     private void logIn(String password) throws IOException, InterruptedException {
         client.send(request("/login")
                 .header("Content-Type", "application/x-www-form-urlencoded")

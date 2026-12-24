@@ -34,6 +34,9 @@ public class EntryKinds {
             Map.entry("saving", Map.of("name", Type.TEXT, "target", Type.NUMBER, "saved", Type.NUMBER)),
             Map.entry("debt", Map.of("name", Type.TEXT, "owed", Type.NUMBER, "paid", Type.NUMBER,
                     "monthly", Type.NUMBER)),
+            Map.entry("wellbeing", Map.of("date", Type.DATE, "mood", Type.NUMBER, "energy", Type.NUMBER,
+                    "sleep", Type.NUMBER, "movement", Type.TEXT, "triggered", Type.LONG_TEXT,
+                    "helped", Type.LONG_TEXT)),
             // more kinds go here
             Map.entry("",Map.of()));
 
