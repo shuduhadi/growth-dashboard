@@ -31,7 +31,8 @@ I'm also using it to practise building a secure Java backend from scratch, inclu
 - **Reviews:** weekly, quarterly and yearly, next to the monthly reflection
 - **Progress:** time, scores, goals, habits and savings, year beside year
 - **Download:** a whole year as one file, from Year setup
-- **No streaks:** it shows "5 of the last 7 days", so one missed day never resets you to zero
+- **Kind streaks:** one missed day a week is forgiven, your best streak is kept, and it never shows a zero
+- **A garden:** every check-in of the year is a flower, and flowers never disappear
 - **Light and dark mode,** on a phone or a laptop
 
 <img src="docs/light.png" alt="The dashboard in light mode, with sample data" width="68%"> <img src="docs/phone.png" alt="The check-in on a phone" width="21%">
@@ -104,6 +105,10 @@ You need Java 21+, Maven and PostgreSQL.
 ## Password
 
 The password in `.env` is only the first one. Change it under **Password** in the menu, and write down the recovery code it shows. If you forget the password, use **Forgot password?** on the login page, with your recovery code or **Reset with Google**. If the code is lost too, run `./scripts/reset-password.sh` on the laptop.
+
+## Your name and birthday
+
+The app asks for them when you first start, and you can change them in Year setup. On your birthday the Overview wishes you a happy one.
 
 ## Daily reminder
 

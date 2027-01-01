@@ -72,6 +72,29 @@ class AppTest {
     }
 
     @Test
+    void startsAYearInOneStep() throws Exception {
+        logIn(PASSWORD);
+        String empty = """
+                {"year": 2031, "from": null, "words": false, "areas": false, "goals": false, "schedule": false, "habits": false, "categories": false}""";
+        assertEquals(201, send("POST", "/years", empty).statusCode());
+        assertEquals("[]", send("GET", "/years/2031/pillars", null).body());
+    }
+
+    @Test
+    void savesYourNameAndBirthday() throws Exception {
+        assertEquals(401, send("GET", "/profile", null).statusCode());
+        logIn(PASSWORD);
+        assertTrue(send("GET", "/profile", null).body().contains("\"name\":\"\""));
+        assertEquals(204, send("PUT", "/profile", "{\"name\": \" Sam \", \"birthday\": \"2000-02-29\"}").statusCode());
+        String saved = send("GET", "/profile", null).body();
+        assertTrue(saved.contains("\"name\":\"Sam\""));
+        assertTrue(saved.contains("2000-02-29"));
+        assertEquals(400, send("PUT", "/profile", "{\"name\": \"\"}").statusCode());
+        assertEquals(400, send("PUT", "/profile", "{\"name\": \"Sam\", \"birthday\": \"2999-01-01\"}").statusCode());
+        assertEquals(400, send("PUT", "/profile", "{\"name\": \"Sam\", \"birthday\": \"soon\"}").statusCode());
+    }
+
+    @Test
     void savesACheckIn() throws Exception {
         logIn(PASSWORD);
         String body = """
@@ -79,6 +102,17 @@ class AppTest {
         assertEquals(200, send("PUT", "/check-ins/2027-01-14", body).statusCode());
         assertTrue(send("GET", "/check-ins/2027-01-14", null).body().contains("Good day"));
         assertEquals(400, send("PUT", "/check-ins/2027-01-14", "{\"minutes\": 5000}").statusCode());
+    }
+
+    @Test
+    void countsTheStreak() throws Exception {
+        assertEquals(401, send("GET", "/streak?today=2027-01-15", null).statusCode());
+        logIn(PASSWORD);
+        send("PUT", "/check-ins/2027-01-13", "{\"minutes\": 5}");
+        send("PUT", "/check-ins/2027-01-14", "{\"minutes\": 5}");
+        assertEquals("{\"current\":2,\"best\":2}", send("GET", "/streak?today=2027-01-15", null).body());
+        assertEquals("{\"current\":0,\"best\":2}", send("GET", "/streak?today=2027-01-20", null).body());
+        assertEquals(400, send("GET", "/streak?today=soon", null).statusCode());
     }
 
     @Test

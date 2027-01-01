@@ -49,6 +49,21 @@ function element(tag, text, className) {
   return el;
 }
 
+// Petals that fall once, for good moments
+function dropPetals(count = 40) {
+  const petals = element("div", undefined, "petals");
+  petals.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < count; i++) {
+    const petal = element("i");
+    petal.style.left = `${Math.random() * 100}%`;
+    petal.style.animationDelay = `${Math.random() * 1.5}s`;
+    petal.style.animationDuration = `${4 + Math.random() * 3}s`;
+    petals.append(petal);
+  }
+  document.body.append(petals);
+  setTimeout(() => petals.remove(), 9000);
+}
+
 // ---------- goals, used on both pages ----------
 
 const updateGoal = (goal, changes) => {
@@ -65,7 +80,9 @@ function goalItem(goal, onChange, extra) {
   tick.setAttribute("aria-checked", goal.done);
   tick.append(element("i"), element("span", goal.title));
   tick.addEventListener("click", async () => {
-    if (await updateGoal(goal, { done: !goal.done })) onChange();
+    if (!await updateGoal(goal, { done: !goal.done })) return;
+    if (!goal.done) dropPetals(24);
+    onChange();
   });
   const area = element("small", goal.area);
   area.dataset.area = goal.area;
@@ -204,7 +221,7 @@ function welcome() {
   const card = element("section", undefined, "panel welcome");
   const steps = element("ol");
   for (const [title, detail] of [
-    ["Start your year", "One button. Everything else is optional."],
+    ["Start your year", "Your name, then one button. Everything else is optional."],
     ["Add your areas", "The parts of life you care about, like Health or Study."],
     ["Add a goal or two", "Then check in each day. It takes under two minutes."],
   ]) {
@@ -212,9 +229,39 @@ function welcome() {
     step.append(element("strong", title), element("span", detail));
     steps.append(step);
   }
-  const start = element("a", "Start my year", "button-link");
-  start.href = "/setup.html";
-  card.append(element("h1", "Welcome to Bloom365"), element("p", "This is your space to plan a year and see it add up."), steps, start);
+  const about = element("form", undefined, "fields");
+  const name = element("input");
+  name.maxLength = 40;
+  name.required = true;
+  name.autocomplete = "given-name";
+  const birthday = element("input");
+  birthday.type = "date";
+  birthday.min = "1900-01-01";
+  birthday.max = realToday;
+  const nameLabel = element("label", "Your name ");
+  nameLabel.append(name);
+  const birthdayLabel = element("label", "Your birthday (optional) ");
+  birthdayLabel.append(birthday);
+  const start = element("button", "Start my year", "button-link");
+  const message = element("p");
+  message.setAttribute("role", "status");
+  about.append(nameLabel, birthdayLabel, start);
+  about.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    start.disabled = true;
+    const saved = await sendJson("PUT", "/profile", { name: name.value, birthday: birthday.value || null })
+      && await sendJson("POST", "/years", {
+      year: Number(year), from: null,
+      words: false, areas: false, goals: false, schedule: false, habits: false, categories: false,
+    });
+    if (saved) {
+      location.href = `/setup.html?year=${year}`;
+      return;
+    }
+    start.disabled = false;
+    message.textContent = "That didn’t work. Please try again.";
+  });
+  card.append(element("h1", "Welcome to Bloom365"), element("p", "This is your space to plan a year and see it add up."), steps, about, message);
   document.body.classList.add("first-run");
   document.querySelector("main").prepend(card);
 }
@@ -223,8 +270,10 @@ function welcome() {
 async function showNextStep() {
   const pillars = await getJson(`/years/${year}/pillars`, null);
   if (!pillars) return;
+  const profile = await getJson("/profile", null);
   let next;
-  if (pillars.length === 0) next = ["Next: add your areas, so you have something to check in on.", "Add areas", "/setup.html"];
+  if (profile && !profile.name) next = ["Tell me your name and birthday, so I can greet you.", "Add them", "/setup.html"];
+  else if (pillars.length === 0) next = ["Next: add your areas, so you have something to check in on.", "Add areas", "/setup.html"];
   else if ((await getJson(`/years/${year}/goals`, null))?.length === 0) next = ["Next: add a goal or two.", "Add a goal", "/goals.html"];
   if (!next) return;
   const notice = element("p", `${next[0]} `, "panel notice");

@@ -23,6 +23,14 @@
     </header>
 
     <div class="stack">
+      <form id="about" class="panel fields">
+        <h2>About you</h2>
+        <label>Your name <input id="your-name" maxlength="40" required autocomplete="given-name"></label>
+        <label>Your birthday (optional) <input type="date" id="birthday" min="1900-01-01"></label>
+        <button type="submit" class="text-button">Save</button>
+        <p id="about-message" role="status"></p>
+      </form>
+
       <form id="words" class="panel fields" hidden>
         <h2 id="words-title">This year</h2>
         <label>Title <input id="title" maxlength="200" placeholder="e.g. The year I build"></label>

@@ -103,13 +103,14 @@ dt { color: var(--muted); }
 /* Panels */
 .panels {
   display: grid;
-  grid-template: "check chart chart calendar" auto "check plan habits focus" auto "check goals notes notes" 1fr / 262px minmax(0, 1fr) minmax(0, 1fr) 240px;
+  grid-template: "check garden garden calendar" auto "check chart chart chart" auto "check plan habits focus" auto "check goals notes notes" 1fr / 262px minmax(0, 1fr) minmax(0, 1fr) 240px;
   gap: 16px;
 }
 .panel { padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
 .check-in { grid-area: check; display: flex; flex-direction: column; background: var(--panel-strong); }
 .chart-panel { grid-area: chart; container-type: inline-size; }
 .calendar-panel { grid-area: calendar; }
+.garden-panel { grid-area: garden; display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 320px); align-items: center; gap: 20px; }
 .notes-panel { grid-area: notes; }
 .goals-panel { grid-area: goals; }
 
@@ -308,12 +309,14 @@ main a:not([class]) { color: light-dark(var(--pink-dark), #ff8cc6); font-weight:
 
 /* First visit */
 body.first-run main > :not(.welcome) { display: none; }
+body.first-run main { display: grid; align-self: start; place-content: center; min-height: 100vh; }
 .welcome { max-width: 520px; }
+@media (max-width: 760px) { body.first-run main { display: block; min-height: 0; } }
 .welcome ol { margin: 20px 0; padding-left: 20px; }
 .welcome li { margin-bottom: 12px; }
 .welcome li strong, .welcome li span { display: block; }
 .welcome li span { color: var(--muted); }
-.button-link { display: block; padding: 14px; border-radius: 14px; background: linear-gradient(var(--pink), var(--pink-dark)); box-shadow: var(--glow); color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
+.button-link { display: block; width: 100%; padding: 14px; border-radius: 14px; background: linear-gradient(var(--pink), var(--pink-dark)); box-shadow: var(--glow); color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
 
 .columns.single { columns: 1; max-width: 720px; }
 input[type="search"] { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; }
@@ -354,7 +357,7 @@ header .meter { max-width: 260px; }
 
 /* Smaller screens */
 @media (max-width: 1280px) {
-  .panels { grid-template: "check chart" auto "check calendar" auto "plan habits" auto "focus focus" auto "goals notes" auto / 262px minmax(0, 1fr); }
+  .panels { grid-template: "check garden" auto "check chart" auto "plan calendar" auto "habits calendar" auto "focus focus" auto "goals notes" auto / 262px minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
   body { display: block; }
@@ -398,3 +401,32 @@ header .meter { max-width: 260px; }
 /* One step under the other */
 .welcome li { display: list-item; }
 .welcome li strong { margin-bottom: 2px; }
+
+/* Your birthday */
+.birthday { background: linear-gradient(120deg, var(--pink-tint), color-mix(in srgb, var(--done) 28%, transparent)); font-size: 18px; font-weight: 700; }
+.petals { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 10; }
+.petals i { position: absolute; top: -24px; width: 14px; height: 14px; border-radius: 90% 0; background: var(--pink); opacity: 0; animation: petal-fall linear forwards; }
+.petals i:nth-child(odd) { background: var(--done); }
+@keyframes petal-fall {
+  from { opacity: 0.9; transform: translate(0, 0) rotate(0); }
+  to { opacity: 0.9; transform: translate(60px, 105vh) rotate(540deg); }
+}
+@media (prefers-reduced-motion: reduce) { .petals { display: none; } }
+
+/* The year as a garden */
+.garden svg { display: block; width: 100%; height: auto; }
+.garden .seed { fill: var(--tint); }
+.garden g { fill: light-dark(#e0559b, #ff4fa3); }
+.garden g.with, .garden g.with .bloom { fill: light-dark(#8b6ad9, #b9a2ff); }
+.garden .middle { fill: #fff3f9; }
+.garden .new .bloom { animation: bloom 0.9s ease-out; }
+@keyframes bloom { from { transform: scale(0) rotate(-120deg); } 60% { transform: scale(1.8); } }
+.garden-count { margin-top: 4px; color: var(--muted); }
+.panels #save { margin-top: 24px; } /* stays close to the form, however tall the page is */
+.streak-now { margin-top: 20px; font-size: 26px; font-weight: 700; line-height: 1.2; }
+.garden-key { flex-wrap: wrap; margin-top: 20px; }
+.garden-key span { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.garden-key i { flex: none; border-radius: 50%; background: light-dark(#e0559b, #ff4fa3); }
+.garden-key i.with { background: light-dark(#8b6ad9, #b9a2ff); }
+@media (max-width: 760px) { .garden-panel { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .garden .new .bloom { animation: none; } }

@@ -105,6 +105,8 @@ async function saveDay(event) {
   save.classList.add("saved");
   save.textContent = "Saved";
   message.textContent = selectedDate === today && isThisYear ? "That’s today done." : "Day filled in.";
+  const reached = await growGarden();
+  if (reached) message.textContent = `${reached} flowers in your garden. Look how far you’ve come!`;
 }
 
 // ---------- the rest of the page ----------
@@ -245,13 +247,35 @@ for (const tab of tabs) {
   });
 }
 
+// Someone born on 29 February gets the 28th in other years
+function isBirthday(birthday) {
+  if (!birthday) return false;
+  const year = Number(realToday.slice(0, 4));
+  const leap = new Date(year, 1, 29).getDate() === 29;
+  const day = birthday.slice(5) === "02-29" && !leap ? "02-28" : birthday.slice(5);
+  return realToday.slice(5) === day;
+}
+
+// A note that stays for the day, and falling petals
+function celebrate() {
+  const note = element("p", "🎂 It’s your day. Enjoy it, and here’s to another year of blooming.", "panel notice birthday");
+  document.querySelector("main").prepend(note);
+  dropPetals();
+}
+
 async function start() {
   const hour = new Date().getHours();
-  byId("greeting").textContent = `${hour < 12 ? "Morning" : hour < 18 ? "Afternoon" : "Evening"}, Shudu`;
+  const time = hour < 12 ? "Morning" : hour < 18 ? "Afternoon" : "Evening";
+  const { name, birthday } = await getJson("/profile", { name: "", birthday: null });
+  const birthdayToday = isBirthday(birthday);
+  const hello = birthdayToday ? "Happy birthday" : time;
+  byId("greeting").textContent = name ? `${hello}, ${name}` : hello;
+  if (birthdayToday) celebrate();
 
   pillars = await getJson(`/years/${year}/pillars`, []);
   showPillars();
   await loadNumbers();
+  await showGarden();
   await loadGoals();
   await openDay(today);
 }

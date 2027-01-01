@@ -126,6 +126,8 @@ public class App {
                     .orElseThrow(() -> new NotFoundResponse("No check-in for " + date)));
         });
 
+        app.get("/streak", ctx -> ctx.json(checkIns.streak(readDate(ctx.queryParam("today")))));
+
         app.get("/time", ctx -> {
             LocalDate from = readDate(ctx.queryParam("from"));
             LocalDate to = readDate(ctx.queryParam("to"));
