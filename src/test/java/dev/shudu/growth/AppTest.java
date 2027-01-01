@@ -48,8 +48,8 @@ class AppTest {
         flyway.migrate();
         try (Connection connection = dataSource.getConnection();
              Statement statement = connection.createStatement()) {
-            statement.execute("INSERT INTO years (year, title) VALUES (2027, 'My 2027')");
-            statement.execute("INSERT INTO areas (name) VALUES ('Faith')");
+            statement.execute("INSERT INTO years (user_id, year, title) VALUES (1, 2027, 'My 2027')");
+            statement.execute("INSERT INTO areas (user_id, name) VALUES (1, 'Faith')");
             statement.execute("INSERT INTO pillars (year_id, area_id, name, position) VALUES (1, 1, 'Quiet time', 1)");
         }
 
@@ -339,7 +339,7 @@ class AppTest {
     }
 
     @Test
-    void googleSignInLetsOnlyMyEmailIn() throws Exception {
+    void googleSignInNeedsMyEmailOrAnInvite() throws Exception {
         assertTrue(send("GET", "/google/status", null).body().contains("false"));
         app.stop();
         String[] email = {"someone.else@example.com"};
@@ -348,7 +348,7 @@ class AppTest {
                 (code, redirect) -> {
                     String claims = """
                             {"iss":"https://accounts.google.com","aud":"my-client","exp":4102444800,
-                             "nonce":"%s","email":"%s","email_verified":true}""".formatted(nonce[0], email[0]);
+                             "nonce":"%s","sub":"1","email":"%s","email_verified":true}""".formatted(nonce[0], email[0]);
                     return "x." + Base64.getUrlEncoder().encodeToString(claims.getBytes()) + ".x";
                 });
         app = App.create(dataSource, BCrypt.hashpw(PASSWORD, BCrypt.gensalt(4)), google, false).start("localhost", 0);

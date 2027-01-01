@@ -17,7 +17,8 @@
   <form id="password-form" class="panel fields" data-action="/recover">
     <h1>Forgot password</h1>
     <a id="google" class="text-button google" href="/google/login?reset" hidden>Reset with Google</a>
-    <p class="hint">No code? On your laptop, run scripts/reset-password.sh in the app folder.</p>
+    <p class="hint">Only the person who runs Bloom365 has a password. Joined with an invite? Sign in with Google instead.</p>
+    <p class="hint">No code? On the server, run scripts/reset-password.sh in the app folder.</p>
     <label>Recovery code <input name="code" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX" required></label>
     <label>New password <input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
     <label>New password again <input type="password" id="again" autocomplete="new-password" required></label>

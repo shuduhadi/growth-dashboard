@@ -126,7 +126,7 @@ const MENU = [
   ["Today", [["/", "Overview"], ["/planner.html", "Planner"], ["/habits.html", "Habits"], ["/journal.html", "Journal"]]],
   ["Life", [["/faith.html", "Faith"], ["/career.html", "Career"], ["/finances.html", "Finances"], ["/wellbeing.html", "Wellbeing"]]],
   ["Review", [["/goals.html", "Goals"], ["/reflect.html", "Monthly"], ["/reviews.html", "Reviews"], ["/progress.html", "Progress"]]],
-  ["Setup", [["/setup.html", "Year setup"], ["/account.html", "Password"]]],
+  ["Setup", [["/setup.html", "Year setup"], ["/me.html", "Account"], ["/people.html", "Invite people"]]],
 ];
 
 function navButton(text) {
@@ -155,6 +155,7 @@ function buildMenu() {
     for (const [path, label] of pages) {
       const link = element("a", label);
       link.href = path + location.search;
+      if (path === "/people.html") link.hidden = true; // shown once we know who this is
       if (path === here) link.setAttribute("aria-current", "page");
       links.append(link);
     }
@@ -327,6 +328,12 @@ async function showNextStep() {
   notice.append(link);
   document.querySelector("main").prepend(notice);
 }
+
+// Who is signed in, and whether they run the app
+const me = getJson("/me", {});
+me.then((person) => {
+  document.querySelector('nav a[href^="/people.html"]').hidden = !person.runsTheApp;
+});
 
 buildMenu();
 fillMenu();

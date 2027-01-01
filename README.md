@@ -36,6 +36,8 @@ I'm also using it to practise building a secure Java backend from scratch, inclu
 - **A new quote every day** on the Overview
 - **Five colour sets:** Ember, Dusk, Bloom, Ocean and Forest
 - **Light and dark mode,** on a phone or a laptop
+- **Accounts by invite:** share a link, and each person gets their own private space
+- **Your data:** download everything, or delete your account
 
 <img src="docs/light.png" alt="The dashboard in light mode, with sample data" width="68%"> <img src="docs/phone.png" alt="The check-in on a phone" width="21%">
 
@@ -55,6 +57,8 @@ An **area**, like Career, stays the same every year. A **pillar** is what I call
 ### Security
 
 - Every route needs a login unless it's on a short public list, so new pages are locked by default
+- Each person's data is read and changed through repositories tied to their account, and tests try to reach someone else's data through every kind of route
+- The invite link is random, can be turned off, and lets in at most 50 people
 - The password is stored as a bcrypt hash, and five wrong guesses lock the login for a minute
 - Changing the password gives a one-time recovery code, and logs out other devices
 - The session ID changes at login, and the cookie is `HttpOnly` and `SameSite=Lax`
@@ -104,9 +108,15 @@ You need Java 21+, Maven and PostgreSQL.
 
 6. Open <http://localhost:7070/?date=2027-01-14>. The `date` part lets you try any day.
 
+## Accounts
+
+The first account belongs to whoever runs the app. It is the only one with a password. To let others in, set up Sign in with Google ([docs/oracle.md](docs/oracle.md)), then open **Invite people** in the menu, make a link and send it. They join with their Google account. Making a new link or turning it off doesn't affect people who already joined.
+
+`/privacy.html` tells people what is kept and who can see it. Keep it true if you change how the app is run.
+
 ## Password
 
-The password in `.env` is only the first one. Change it under **Password** in the menu, and write down the recovery code it shows. If you forget the password, use **Forgot password?** on the login page, with your recovery code or **Reset with Google**. If the code is lost too, run `./scripts/reset-password.sh` on the laptop.
+The password in `.env` is only the first one. Change it under **Account** in the menu, and write down the recovery code it shows. If you forget the password, use **Forgot password?** on the login page, with your recovery code or **Reset with Google**. If the code is lost too, run `./scripts/reset-password.sh` on the laptop.
 
 ## Your name and birthday
 
@@ -114,11 +124,9 @@ The app asks for them when you first start, and you can change them in Year setu
 
 ## Daily reminder
 
-At 20:00, if you have not checked in, the app can send "Two minutes for today's check-in?" to your phone.
+The app can send "Two minutes for today's check-in?" to your phone if you have not checked in. Turn it on under **Account**, pick a time, and follow the steps there to add the topic to the free **ntfy** app. Each person has their own.
 
-1. Install the **ntfy** app and subscribe to a topic with a long random name. Anyone who knows the name can read it.
-2. Add `NTFY_TOPIC=your-topic-name` to `.env` (and `REMINDER_TIME=20:00` to change the time).
-3. Restart the app.
+`NTFY_TOPIC` and `REMINDER_TIME` in `.env` still work for the person who runs the app, until they change the reminder under **Account**.
 
 ## Tests
 

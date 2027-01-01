@@ -5,19 +5,16 @@ import io.javalin.http.BadRequestResponse;
 import io.javalin.http.Context;
 import io.javalin.http.NotFoundResponse;
 import java.util.Map;
-import javax.sql.DataSource;
 
 public class EntryRoutes {
 
-    public static void add(Javalin app, DataSource dataSource) {
-        EntryRepository entries = new EntryRepository(dataSource);
-
+    public static void add(Javalin app) {
         app.get("/years/{year}/entries/{kind}", ctx ->
-                ctx.json(entries.find(SetupRoutes.year(ctx), kind(ctx.pathParam("kind")))));
+                ctx.json(Mine.of(ctx).entries().find(SetupRoutes.year(ctx), kind(ctx.pathParam("kind")))));
 
         app.post("/years/{year}/entries/{kind}", ctx -> {
             String kind = kind(ctx.pathParam("kind"));
-            int id = entries.add(SetupRoutes.year(ctx), kind, data(ctx, kind))
+            int id = Mine.of(ctx).entries().add(SetupRoutes.year(ctx), kind, data(ctx, kind))
                     .orElseThrow(() -> new NotFoundResponse("No plan for that year"));
             ctx.status(201).json(Map.of("id", id));
         });
@@ -26,19 +23,19 @@ public class EntryRoutes {
             Order order = ctx.bodyValidator(Order.class)
                     .check(o -> o.ids() != null && o.ids().stream().allMatch(id -> id != null), "send the ids")
                     .get();
-            entries.reorder(SetupRoutes.year(ctx), order.ids());
+            Mine.of(ctx).entries().reorder(SetupRoutes.year(ctx), order.ids());
             ctx.status(204);
         });
 
         app.put("/entries/{id}", ctx -> {
             int id = ctx.pathParamAsClass("id", Integer.class).get();
-            String kind = entries.kindOf(id).orElseThrow(() -> new NotFoundResponse("No entry " + id));
-            entries.update(id, data(ctx, kind));
+            String kind = Mine.of(ctx).entries().kindOf(id).orElseThrow(() -> new NotFoundResponse("No entry " + id));
+            Mine.of(ctx).entries().update(id, data(ctx, kind));
             ctx.status(204);
         });
 
         app.delete("/entries/{id}", ctx -> {
-            entries.remove(ctx.pathParamAsClass("id", Integer.class).get());
+            Mine.of(ctx).entries().remove(ctx.pathParamAsClass("id", Integer.class).get());
             ctx.status(204);
         });
     }

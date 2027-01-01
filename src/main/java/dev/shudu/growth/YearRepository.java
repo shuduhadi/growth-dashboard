@@ -12,19 +12,24 @@ import javax.sql.DataSource;
 public class YearRepository {
 
     private final DataSource dataSource;
+    private final int userId;
 
-    public YearRepository(DataSource dataSource) {
+    public YearRepository(DataSource dataSource, int userId) {
         this.dataSource = dataSource;
+        this.userId = userId;
     }
 
     public List<Integer> all() throws SQLException {
         try (Connection connection = dataSource.getConnection();
-             PreparedStatement statement = connection.prepareStatement("SELECT year FROM years ORDER BY year");
-             ResultSet rows = statement.executeQuery()) {
+             PreparedStatement statement = connection.prepareStatement(
+                     "SELECT year FROM years WHERE user_id = ? ORDER BY year")) {
 
+            statement.setInt(1, userId);
             List<Integer> years = new ArrayList<>();
-            while (rows.next()) {
-                years.add(rows.getInt("year"));
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    years.add(rows.getInt("year"));
+                }
             }
             return years;
         }
@@ -36,13 +41,14 @@ public class YearRepository {
                 SELECT y.title, y.principle, y.vision, y.mission, y.letter, q.quarter, q.theme, q.focus
                 FROM years y
                 LEFT JOIN quarters q ON q.year_id = y.id
-                WHERE y.year = ?
+                WHERE y.year = ? AND y.user_id = ?
                 """;
 
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setInt(1, year);
+            statement.setInt(2, userId);
             try (ResultSet rows = statement.executeQuery()) {
                 if (!rows.next()) {
                     return Optional.empty();
@@ -73,11 +79,11 @@ public class YearRepository {
     public void save(int year, Year changes) throws SQLException {
         String words = """
                 UPDATE years SET title = ?, principle = ?, vision = ?, mission = ?, letter = ?
-                WHERE year = ?
+                WHERE year = ? AND user_id = ?
                 """;
         String quarter = """
                 INSERT INTO quarters (year_id, quarter, theme, focus)
-                SELECT id, ?, ?, ? FROM years WHERE year = ?
+                SELECT id, ?, ?, ? FROM years WHERE year = ? AND user_id = ?
                 ON CONFLICT (year_id, quarter) DO UPDATE SET theme = EXCLUDED.theme, focus = EXCLUDED.focus
                 """;
 
@@ -91,6 +97,7 @@ public class YearRepository {
                 statement.setString(4, changes.mission());
                 statement.setString(5, changes.letter());
                 statement.setInt(6, year);
+                statement.setInt(7, userId);
                 statement.executeUpdate();
             }
             try (PreparedStatement statement = connection.prepareStatement(quarter)) {
@@ -99,6 +106,7 @@ public class YearRepository {
                     statement.setString(2, changes.quarters().get(i).theme());
                     statement.setString(3, changes.quarters().get(i).focus());
                     statement.setInt(4, year);
+                    statement.setInt(5, userId);
                     statement.executeUpdate();
                 }
             }
@@ -112,8 +120,9 @@ public class YearRepository {
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
 
-            if (run(connection, "INSERT INTO years (year, title) VALUES (?, '') ON CONFLICT (year) DO NOTHING",
-                    request.year()) == 0) {
+            if (run(connection, """
+                    INSERT INTO years (year, user_id, title) VALUES (?, ?, '') ON CONFLICT (user_id, year) DO NOTHING
+                    """, request.year(), userId) == 0) {
                 connection.rollback();
                 return false;
             }
@@ -135,8 +144,8 @@ public class YearRepository {
                     SET title = replace(old.title, old.year::text, new.year::text),
                         principle = old.principle, vision = old.vision, mission = old.mission
                     FROM years old
-                    WHERE old.year = ? AND new.year = ?
-                    """, from, to);
+                    WHERE old.year = ? AND new.year = ? AND old.user_id = ? AND new.user_id = old.user_id
+                    """, from, to, userId);
         }
         if (request.areas()) {
             run(connection, """
@@ -145,8 +154,8 @@ public class YearRepository {
                     FROM pillars p
                     JOIN years old ON old.id = p.year_id
                     CROSS JOIN years new
-                    WHERE old.year = ? AND new.year = ? AND NOT p.removed
-                    """, from, to);
+                    WHERE old.year = ? AND new.year = ? AND old.user_id = ? AND new.user_id = old.user_id AND NOT p.removed
+                    """, from, to, userId);
         }
         if (request.schedule()) {
             copyEntries(connection, request, "weekday");
@@ -168,9 +177,9 @@ public class YearRepository {
                     JOIN years old ON old.id = op.year_id
                     JOIN pillars np ON np.area_id = op.area_id
                     JOIN years new ON new.id = np.year_id
-                    WHERE old.year = ? AND new.year = ? AND g.done_on IS NULL AND NOT g.dropped AND NOT g.carried
+                    WHERE old.year = ? AND new.year = ? AND old.user_id = ? AND new.user_id = old.user_id AND g.done_on IS NULL AND NOT g.dropped AND NOT g.carried
                     ORDER BY g.id
-                    """, from, to);
+                    """, from, to, userId);
             run(connection, """
                     UPDATE goals g SET carried = TRUE
                     FROM pillars op
@@ -178,13 +187,14 @@ public class YearRepository {
                     JOIN pillars np ON np.area_id = op.area_id
                     JOIN years new ON new.id = np.year_id
                     WHERE g.pillar_id = op.id AND old.year = ? AND new.year = ?
+                      AND old.user_id = ? AND new.user_id = old.user_id
                       AND g.done_on IS NULL AND NOT g.dropped
-                    """, from, to);
+                    """, from, to, userId);
         }
     }
 
     // Copies one kind of list. Fields named in drop are left behind.
-    private static void copyEntries(Connection connection, NewYear request, String kind, String... drop)
+    private void copyEntries(Connection connection, NewYear request, String kind, String... drop)
             throws SQLException {
         String sql = """
                 INSERT INTO entries (year_id, kind, data, position)
@@ -193,6 +203,7 @@ public class YearRepository {
                 JOIN years old ON old.id = e.year_id
                 CROSS JOIN years new
                 WHERE e.kind = ? AND old.year = ? AND new.year = ?
+                  AND old.user_id = ? AND new.user_id = old.user_id
                 """;
 
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -200,6 +211,7 @@ public class YearRepository {
             statement.setString(2, kind);
             statement.setInt(3, request.from());
             statement.setInt(4, request.year());
+            statement.setInt(5, userId);
             statement.executeUpdate();
         }
     }

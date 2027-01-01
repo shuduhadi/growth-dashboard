@@ -10,19 +10,23 @@ import javax.sql.DataSource;
 public class ProfileRepository {
 
     private final DataSource dataSource;
+    private final int userId;
 
-    public ProfileRepository(DataSource dataSource) {
+    public ProfileRepository(DataSource dataSource, int userId) {
         this.dataSource = dataSource;
+        this.userId = userId;
     }
 
     public Profile find() throws SQLException {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(
-                     "SELECT name, birthday, colours FROM profile WHERE id = 1");
-             ResultSet rows = statement.executeQuery()) {
-            return rows.next()
-                    ? new Profile(rows.getString("name"), rows.getString("birthday"), rows.getString("colours"))
-                    : new Profile("", null, "ember");
+                     "SELECT name, birthday, colours FROM profile WHERE user_id = ?")) {
+            statement.setInt(1, userId);
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next()
+                        ? new Profile(rows.getString("name"), rows.getString("birthday"), rows.getString("colours"))
+                        : new Profile("", null, "ember");
+            }
         }
     }
 
@@ -30,12 +34,13 @@ public class ProfileRepository {
     public void save(Profile profile) throws SQLException {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement("""
-                     INSERT INTO profile (id, name, birthday) VALUES (1, ?, ?)
-                     ON CONFLICT (id) DO UPDATE
+                     INSERT INTO profile (user_id, name, birthday) VALUES (?, ?, ?)
+                     ON CONFLICT (user_id) DO UPDATE
                      SET name = EXCLUDED.name, birthday = EXCLUDED.birthday
                      """)) {
-            statement.setString(1, profile.name());
-            statement.setDate(2, profile.birthday() == null ? null : Date.valueOf(profile.birthday()));
+            statement.setInt(1, userId);
+            statement.setString(2, profile.name());
+            statement.setDate(3, profile.birthday() == null ? null : Date.valueOf(profile.birthday()));
             statement.executeUpdate();
         }
     }
@@ -43,10 +48,11 @@ public class ProfileRepository {
     public void saveColours(String colours) throws SQLException {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement("""
-                     INSERT INTO profile (id, name, colours) VALUES (1, '', ?)
-                     ON CONFLICT (id) DO UPDATE SET colours = EXCLUDED.colours
+                     INSERT INTO profile (user_id, name, colours) VALUES (?, '', ?)
+                     ON CONFLICT (user_id) DO UPDATE SET colours = EXCLUDED.colours
                      """)) {
-            statement.setString(1, colours);
+            statement.setInt(1, userId);
+            statement.setString(2, colours);
             statement.executeUpdate();
         }
     }
