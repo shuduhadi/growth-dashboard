@@ -29,7 +29,7 @@
       <dl>
         <div><dd id="total-time">0m</dd><dt>invested</dt></div>
         <div><dd id="total-check-ins">0</dd><dt>check-ins</dt></div>
-        <div><dd id="total-devotionals">0</dd><dt>devotionals</dt></div>
+        <div class="faith"><dd id="total-devotionals">0</dd><dt>devotionals</dt></div>
         <div><dd id="total-goals">0</dd><dt>goals done</dt></div>
       </dl>
     </header>
@@ -38,7 +38,7 @@
       <form id="form" class="panel check-in">
         <h2 id="form-title">Today’s check-in</h2>
 
-        <button type="button" id="devotional" class="switch" role="switch" aria-checked="false">
+        <button type="button" id="devotional" class="switch faith" role="switch" aria-checked="false">
           Devotional <i></i>
         </button>
 
@@ -68,7 +68,7 @@
             <p id="streak-best"></p>
             <p class="hint">One missed day a week won’t break it.</p>
           </div>
-          <p class="key garden-key"><span><i class="with"></i>with devotional</span> <span><i></i>other days</span></p>
+          <p class="key garden-key faith"><span><i class="with"></i>with devotional</span> <span><i></i>other days</span></p>
         </div>
         <div id="garden" class="garden"></div>
       </section>
@@ -86,7 +86,7 @@
       </section>
 
       <section class="panel calendar-panel">
-        <h2>Devotionals</h2>
+        <h2 id="calendar-title">Devotionals</h2>
         <div id="calendar" class="calendar"></div>
         <p class="key"><i class="done"></i>done <i class="today"></i>today</p>
         <p class="hint">Tap a day to see it or fill it in.</p>

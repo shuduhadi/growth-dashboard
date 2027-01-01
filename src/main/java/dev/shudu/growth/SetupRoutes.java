@@ -26,7 +26,7 @@ public class SetupRoutes {
                             "give a name of 40 characters or fewer")
                     .check(p -> p.birthday() == null || pastDate(p.birthday()), "that birthday isn't a past date")
                     .get();
-            Mine.of(ctx).profile().save(new Profile(profile.name().strip(), profile.birthday(), null));
+            Mine.of(ctx).profile().save(new Profile(profile.name().strip(), profile.birthday(), null, profile.faith()));
             ctx.status(204);
         });
 
@@ -126,7 +126,7 @@ public class SetupRoutes {
     }
 
     private static String areaName(Context ctx) {
-        String name = ctx.bodyAsClass(AreaName.class).name();
+        String name = ctx.bodyValidator(AreaName.class).get().name();
         if (name == null || name.isBlank() || name.strip().length() > 40) {
             throw new BadRequestResponse("an area name must be 1 to 40 characters");
         }

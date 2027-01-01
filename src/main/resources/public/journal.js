@@ -16,7 +16,7 @@ async function start() {
     ],
     defaults: () => ({ date: today }),
     sort: (a, b) => (b.date ?? "").localeCompare(a.date ?? ""),
-    filter: (e) => `${e.date} ${e.area} ${e.text}`.toLowerCase().includes(words),
+    filter: (e) => [e.date, e.area, e.text].join(" ").toLowerCase().includes(words),
     empty: "No entries to show.",
     line: (e) => [e.text, [e.date, e.area].filter(Boolean).join(", ")],
   });

@@ -106,6 +106,10 @@ class AppTest {
         assertEquals(204, send("PUT", "/profile/colours", "{\"colours\": \"dusk\"}").statusCode());
         assertEquals(400, send("PUT", "/profile/colours", "{\"colours\": \"plaid\"}").statusCode());
         send("PUT", "/profile", "{\"name\": \"Sam\"}");
+        assertTrue(send("GET", "/profile", null).body().contains("\"faith\":true"));
+        send("PUT", "/profile", "{\"name\": \"Sam\", \"faith\": false}");
+        send("PUT", "/profile", "{\"name\": \"Sam\"}"); // not mentioned, so it stays off
+        assertTrue(send("GET", "/profile", null).body().contains("\"faith\":false"));
         String saved = send("GET", "/profile", null).body();
         assertTrue(saved.contains("\"colours\":\"dusk\""));
         assertTrue(saved.contains("Sam"));
@@ -334,6 +338,14 @@ class AppTest {
         form("/logout", "");
         logIn("another-new-one");
         assertEquals(200, send("GET", "/years/2027", null).statusCode());
+    }
+
+    @Test
+    void refusesAnEmptyBody() throws Exception {
+        logIn(PASSWORD);
+        assertEquals(400, send("POST", "/years/2027/areas", "null").statusCode());
+        assertEquals(400, send("POST", "/years/2027/entries/task", "null").statusCode());
+        assertEquals(400, send("POST", "/years/2027/entries/task", "").statusCode());
     }
 
     @Test

@@ -119,7 +119,8 @@ byId("new-year").addEventListener("submit", async (event) => {
 byId("about").addEventListener("submit", async (event) => {
   event.preventDefault();
   const saved = await sendJson("PUT", "/profile",
-    { name: byId("your-name").value, birthday: byId("birthday").value || null });
+    { name: byId("your-name").value, birthday: byId("birthday").value || null, faith: byId("faith").checked });
+  if (saved) useFaith(byId("faith").checked);
   byId("about-message").textContent = saved ? "Saved." : "That didn’t save. Check the name and birthday.";
 });
 
@@ -129,6 +130,7 @@ async function showProfile() {
   if (!profile) return;
   byId("your-name").value = profile.name;
   byId("birthday").value = profile.birthday ?? "";
+  byId("faith").checked = profile.faith;
 }
 
 async function start() {

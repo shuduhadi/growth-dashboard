@@ -64,7 +64,7 @@
       <form id="delete" class="panel fields" hidden>
         <h2>Delete my account</h2>
         <p class="hint">This deletes everything you have filled in. It can’t be undone, so download a copy first if you want one.</p>
-        <label>Type “delete” to confirm <input id="sure" required pattern="[Dd]elete" autocomplete="off" autocapitalize="off"></label>
+        <label>Type “delete” to confirm <input id="sure" required pattern="\s*[Dd]elete\s*" autocomplete="off" autocapitalize="off"></label>
         <button type="submit" class="text-button">Delete my account</button>
         <p id="delete-message" role="status"></p>
       </form>

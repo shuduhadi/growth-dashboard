@@ -19,6 +19,7 @@ const addDays = (iso, days) => {
 const mondayOf = (iso) => addDays(iso, -((toDate(iso).getDay() + 6) % 7));
 
 const root = document.documentElement;
+root.dataset.faith = localStorage.getItem("faith") ?? "on";
 const byId = (id) => document.getElementById(id);
 const monthName = (month) => new Date(2000, month - 1).toLocaleDateString("en-ZA", { month: "long" });
 
@@ -155,6 +156,7 @@ function buildMenu() {
     for (const [path, label] of pages) {
       const link = element("a", label);
       link.href = path + location.search;
+      if (path === "/faith.html") link.className = "faith";
       if (path === "/people.html") link.hidden = true; // shown once we know who this is
       if (path === here) link.setAttribute("aria-current", "page");
       links.append(link);
@@ -203,7 +205,8 @@ async function fillMenu() {
   });
 
   if (!years.map(String).includes(year)) {
-    if (location.pathname === "/setup.html") return;
+    // Someone can leave, or invite people, before starting a year
+    if (["/setup.html", "/me.html", "/people.html"].includes(location.pathname)) return;
     if (years.length === 0) {
       welcome();
       return;
@@ -258,10 +261,20 @@ function colourPicker() {
   return group;
 }
 
-// Picks up a choice made on another device
-async function loadColours() {
+// Shows or hides the devotional and the Faith page. Kept in the browser too, like the colours.
+function useFaith(wanted) {
+  root.dataset.faith = wanted ? "on" : "off";
+  localStorage.setItem("faith", root.dataset.faith);
+}
+
+const showsFaith = () => root.dataset.faith === "on";
+
+// Picks up choices made on another device
+async function loadChoices() {
   const profile = await getJson("/profile", null);
-  if (!profile || profile.colours === root.dataset.colours) return;
+  if (!profile) return;
+  useFaith(profile.faith);
+  if (profile.colours === root.dataset.colours) return;
   useColours(profile.colours);
   showChosenColours();
 }
@@ -292,19 +305,26 @@ function welcome() {
   nameLabel.append(name);
   const birthdayLabel = element("label", "Your birthday (optional) ");
   birthdayLabel.append(birthday);
+  const faith = element("input");
+  faith.type = "checkbox";
+  const faithLabel = element("label");
+  faithLabel.append(faith, " Include devotionals and a Faith page");
+  const faithChoice = element("fieldset");
+  faithChoice.append(element("legend", "Faith (optional)"), faithLabel);
   const start = element("button", "Start my year", "button-link");
   const message = element("p");
   message.setAttribute("role", "status");
-  about.append(nameLabel, birthdayLabel, colourPicker(), start);
+  about.append(nameLabel, birthdayLabel, faithChoice, colourPicker(), start);
   about.addEventListener("submit", async (event) => {
     event.preventDefault();
     start.disabled = true;
-    const saved = await sendJson("PUT", "/profile", { name: name.value, birthday: birthday.value || null })
+    const saved = await sendJson("PUT", "/profile", { name: name.value, birthday: birthday.value || null, faith: faith.checked })
       && await sendJson("POST", "/years", {
       year: Number(year), from: null,
       words: false, areas: false, goals: false, schedule: false, habits: false, categories: false,
     });
     if (saved) {
+      useFaith(faith.checked);
       location.href = `/setup.html?year=${year}`;
       return;
     }
@@ -342,7 +362,7 @@ me.then((person) => {
 buildMenu();
 fillMenu();
 colourAreas();
-loadColours();
+loadChoices();
 
 // ---------- light and dark mode ----------
 

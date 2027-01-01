@@ -133,6 +133,7 @@ async function loadNumbers() {
 
 function showCalendar() {
   const calendar = byId("calendar");
+  byId("calendar-title").textContent = showsFaith() ? "Devotionals" : "My days";
   calendar.replaceChildren(...["M", "T", "W", "T", "F", "S", "S"].map((d) => element("span", d)));
 
   const first = toDate(monthStart);
@@ -142,7 +143,7 @@ function showCalendar() {
   for (let i = 0; i < blanks; i++) calendar.append(element("span"));
   for (let day = 1; day <= days; day++) {
     const date = addDays(monthStart, day - 1);
-    const done = checkIns.some((c) => c.date === date && c.devotional);
+    const done = checkIns.some((c) => c.date === date && (c.devotional || !showsFaith()));
     const button = element("button", day);
     button.type = "button";
     button.disabled = date > today;
@@ -150,7 +151,7 @@ function showCalendar() {
     button.classList.toggle("today", date === today);
     button.setAttribute("aria-pressed", date === selectedDate && date !== today);
     button.setAttribute("aria-label",
-      `${formatDay(date, { day: "numeric", month: "long" })}${done ? ", devotional done" : ""}`);
+      `${formatDay(date, { day: "numeric", month: "long" })}${done ? (showsFaith() ? ", devotional done" : ", checked in") : ""}`);
     button.addEventListener("click", () => openDay(date));
     calendar.append(button);
   }
@@ -266,7 +267,8 @@ function celebrate() {
 async function start() {
   const hour = new Date().getHours();
   const time = hour < 12 ? "Morning" : hour < 18 ? "Afternoon" : "Evening";
-  const { name, birthday } = await getJson("/profile", { name: "", birthday: null });
+  const { name, birthday, faith } = await getJson("/profile", { name: "", birthday: null });
+  if (faith !== undefined) useFaith(faith);
   const birthdayToday = isBirthday(birthday);
   const hello = birthdayToday ? "Happy birthday" : time;
   byId("greeting").textContent = name ? `${hello}, ${name}` : hello;

@@ -30,6 +30,10 @@ function fieldInput(field, value) {
       const [value, text] = [option].flat();
       input.add(new Option(text ?? value, value));
     }
+    // A choice that was renamed or removed since is kept, so editing something else doesn't clear it
+    if (value != null && ![...input.options].some((o) => o.value === String(value))) {
+      input.add(new Option(value, value));
+    }
   } else {
     input = element("input");
     input.type = field.type ?? "text";
@@ -166,6 +170,7 @@ function listPanel(options) {
   full.hidden = true;
   const toggle = element("button", quick ? "More details" : `+ ${addWords}`, "text-button");
   toggle.type = "button";
+  let resetLine = () => {}; // goes back to the one line, in lists that have one
 
   function showFull(show, typed) {
     full.hidden = !show;
@@ -174,7 +179,9 @@ function listPanel(options) {
     const values = { ...options.defaults?.() };
     if (quick && typed) values[quick.key] = typed;
     const f = form(values, "Add", async (data) => {
-      if (await create(data)) showFull(false);
+      if (!await create(data)) return; // what was typed stays, to try again
+      showFull(false);
+      resetLine();
     });
     full.replaceChildren(f);
     f.querySelector("input, textarea, select").focus();
@@ -200,12 +207,11 @@ function listPanel(options) {
       showFull(open, input.value.trim());
       if (!open) input.focus();
     });
-    // After adding with details, go back to the one line
-    full.addEventListener("submit", () => {
+    resetLine = () => {
       line.hidden = false;
       toggle.textContent = "More details";
       input.value = "";
-    });
+    };
     toggle.className = "quiet-button";
     add.append(line, toggle, full);
   } else {
