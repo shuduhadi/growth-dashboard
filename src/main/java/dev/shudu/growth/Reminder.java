@@ -57,7 +57,7 @@ public class Reminder {
                 return;
             }
             HttpRequest request = HttpRequest.newBuilder(URI.create("https://ntfy.sh/" + topic))
-                    .header("Title", "Growth")
+                    .header("Title", "Bloom365")
                     .timeout(Duration.ofSeconds(20))
                     .POST(HttpRequest.BodyPublishers.ofString("Two minutes for today's check-in?"))
                     .build();

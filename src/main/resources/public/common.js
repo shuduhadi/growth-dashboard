@@ -130,7 +130,7 @@ function navButton(text) {
 
 function buildMenu() {
   const nav = document.querySelector("nav");
-  const name = element("strong", "Growth");
+  const name = element("strong", "Bloom365");
   name.id = "year-title";
 
   const open = navButton("Menu");
@@ -214,7 +214,7 @@ function welcome() {
   }
   const start = element("a", "Start my year", "button-link");
   start.href = "/setup.html";
-  card.append(element("h1", "Welcome"), element("p", "This is your space to plan a year and see it add up."), steps, start);
+  card.append(element("h1", "Welcome to Bloom365"), element("p", "This is your space to plan a year and see it add up."), steps, start);
   document.body.classList.add("first-run");
   document.querySelector("main").prepend(card);
 }
