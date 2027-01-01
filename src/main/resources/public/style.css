@@ -84,6 +84,11 @@ nav p { margin-top: auto; padding: 0 14px; color: var(--muted); }
 .login { grid-template-columns: minmax(0, 360px); place-content: center; padding: 20px; }
 .login .panel { display: grid; padding: 32px 28px 22px; }
 .login h1 { margin-bottom: 26px; }
+.login [hidden] { display: none; }
+.login .text-link { justify-self: center; }
+.login .google { display: block; margin-top: 12px; padding: 12px; color: var(--text); font-weight: 700; text-align: center; text-decoration: none; }
+.login .google[hidden] { display: none; }
+#code { margin: 16px 0; font-size: 1.35rem; font-weight: 700; text-align: center; user-select: all; }
 #password { min-height: 48px; margin: 8px 0 24px; padding: 0 14px; border: 1px solid var(--border); border-radius: 12px; }
 
 /* Top of the page */

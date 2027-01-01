@@ -119,7 +119,7 @@ const MENU = [
   ["Today", [["/", "Overview"], ["/planner.html", "Planner"], ["/habits.html", "Habits"], ["/journal.html", "Journal"]]],
   ["Life", [["/faith.html", "Faith"], ["/career.html", "Career"], ["/finances.html", "Finances"], ["/wellbeing.html", "Wellbeing"]]],
   ["Review", [["/goals.html", "Goals"], ["/reflect.html", "Monthly"], ["/reviews.html", "Reviews"], ["/progress.html", "Progress"]]],
-  ["Setup", [["/setup.html", "Year setup"]]],
+  ["Setup", [["/setup.html", "Year setup"], ["/account.html", "Password"]]],
 ];
 
 function navButton(text) {

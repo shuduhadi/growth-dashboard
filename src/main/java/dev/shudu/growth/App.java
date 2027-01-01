@@ -19,6 +19,10 @@ public class App {
     private static final int THIRTY_DAYS = 30 * 24 * 60 * 60; // in seconds
 
     public static Javalin create(DataSource dataSource, String passwordHash) {
+        return create(dataSource, passwordHash, null, false);
+    }
+
+    static Javalin create(DataSource dataSource, String passwordHash, GoogleSignIn google, boolean https) {
         PillarRepository pillars = new PillarRepository(dataSource);
         CheckInRepository checkIns = new CheckInRepository(dataSource);
         GoalRepository goals = new GoalRepository(dataSource);
@@ -26,21 +30,34 @@ public class App {
         YearRepository years = new YearRepository(dataSource);
         ReflectionRepository reflections = new ReflectionRepository(dataSource);
 
-        Auth auth = new Auth(passwordHash);
+        Auth auth = new Auth(new LoginRepository(dataSource), passwordHash);
 
         Javalin app = Javalin.create(config -> {
             config.staticFiles.add("/public");
             config.jetty.modifyServletContextHandler(handler -> {
                 handler.getSessionHandler().setHttpOnly(true);
+                handler.getSessionHandler().getSessionCookieConfig().setSecure(https);
                 handler.getSessionHandler().setSameSite(HttpCookie.SameSite.LAX);
                 handler.getSessionHandler().getSessionCookieConfig().setMaxAge(THIRTY_DAYS);
                 handler.getSessionHandler().setMaxInactiveInterval(THIRTY_DAYS);
             });
         });
 
+        app.before(ctx -> {
+            ctx.header("X-Content-Type-Options", "nosniff");
+            ctx.header("X-Frame-Options", "DENY");
+            ctx.header("Referrer-Policy", "same-origin");
+        });
         app.before(auth::guard);
         app.post("/login", auth::login);
         app.post("/logout", auth::logout);
+        app.post("/password", auth::changePassword);
+        app.post("/recover", auth::recover);
+        app.get("/google/status", ctx -> ctx.json(Map.of("enabled", google != null)));
+        if (google != null) {
+            app.get("/google/login", google::start);
+            app.get("/google/callback", ctx -> google.finish(ctx, auth));
+        }
         app.get("/health", ctx -> ctx.json(Map.of("status", "ok")));
 
         SetupRoutes.add(app, dataSource);
@@ -189,7 +206,9 @@ public class App {
 
     public static void main(String[] args) {
         DataSource dataSource = Database.connect();
-        create(dataSource, Database.requireEnv("APP_PASSWORD_HASH")).start("localhost", 7070);
+        create(dataSource, Database.requireEnv("APP_PASSWORD_HASH"), GoogleSignIn.fromEnv(System.getenv()),
+                String.valueOf(System.getenv("APP_URL")).startsWith("https://"))
+                .start("localhost", 7070);
         Reminder.start(new CheckInRepository(dataSource), System.getenv("NTFY_TOPIC"), System.getenv("REMINDER_TIME"));
     }
 }

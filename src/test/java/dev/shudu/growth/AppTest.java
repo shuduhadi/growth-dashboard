@@ -1,5 +1,6 @@
 package dev.shudu.growth;
 
+import java.util.Base64;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -29,13 +30,15 @@ class AppTest {
     private Javalin app;
     private HttpClient client;
 
+    private PGSimpleDataSource dataSource;
+
     @BeforeEach
     void start() throws Exception {
         String url = System.getenv("TEST_DB_URL");
         // Every test wipes the database, so never let it be the real one
         assertTrue(url.split("[?]")[0].endsWith("_test"), "TEST_DB_URL must end in _test");
 
-        PGSimpleDataSource dataSource = new PGSimpleDataSource();
+        dataSource = new PGSimpleDataSource();
         dataSource.setUrl(url);
         dataSource.setUser(System.getenv("DB_USER"));
         dataSource.setPassword(System.getenv("DB_PASSWORD"));
@@ -257,6 +260,94 @@ class AppTest {
         send("POST", "/years/2027/entries/journal", "{\"text\": \"A made-up day\"}");
         String file = send("GET", "/years/2027/export", null).body();
         assertTrue(file.contains("My 2027") && file.contains("A made-up day"));
+    }
+
+    @Test
+    void changesAndRecoversThePassword() throws Exception {
+        assertEquals(401, form("/password", "current=" + PASSWORD + "&password=a-brand-new-one").statusCode());
+        logIn(PASSWORD);
+        assertEquals(400, form("/password", "current=nope&password=a-brand-new-one").statusCode());
+        assertEquals(400, form("/password", "current=" + PASSWORD + "&password=short").statusCode());
+        String code = codeIn(form("/password", "current=" + PASSWORD + "&password=a-brand-new-one").body());
+
+        form("/logout", "");
+        logIn(PASSWORD);
+        assertEquals(401, send("GET", "/years/2027", null).statusCode());
+
+        // The code works once, typed loosely
+        String typed = code.replace("-", "").toLowerCase();
+        String next = codeIn(form("/recover", "code=" + typed + "&password=another-new-one").body());
+        assertEquals(400, form("/recover", "code=" + typed + "&password=third-password").statusCode());
+        assertEquals(200, send("GET", "/years/2027", null).statusCode());
+        assertTrue(!next.equals(code));
+        form("/logout", "");
+        logIn("another-new-one");
+        assertEquals(200, send("GET", "/years/2027", null).statusCode());
+    }
+
+    @Test
+    void cannotRecoverWithoutACode() throws Exception {
+        assertEquals(400, form("/recover", "code=&password=another-new-one").statusCode());
+    }
+
+    @Test
+    void googleSignInLetsOnlyMyEmailIn() throws Exception {
+        assertTrue(send("GET", "/google/status", null).body().contains("false"));
+        app.stop();
+        String[] email = {"someone.else@example.com"};
+        String[] nonce = {""};
+        GoogleSignIn google = new GoogleSignIn("my-client", "me@example.com", "https://example.test/",
+                (code, redirect) -> {
+                    String claims = """
+                            {"iss":"https://accounts.google.com","aud":"my-client","exp":4102444800,
+                             "nonce":"%s","email":"%s","email_verified":true}""".formatted(nonce[0], email[0]);
+                    return "x." + Base64.getUrlEncoder().encodeToString(claims.getBytes()) + ".x";
+                });
+        app = App.create(dataSource, BCrypt.hashpw(PASSWORD, BCrypt.gensalt(4)), google, false).start("localhost", 0);
+
+        assertEquals("/login.html?error=google", location(send("GET", "/google/callback?code=a&state=b", null)));
+        for (String who : new String[] {"someone.else@example.com", "me@example.com"}) {
+            email[0] = who;
+            String google1 = location(send("GET", "/google/login", null));
+            nonce[0] = google1.replaceAll(".*[?&]nonce=([^&]+).*", "$1");
+            String state = google1.replaceAll(".*[?&]state=([^&]+).*", "$1");
+            String end = location(send("GET", "/google/callback?code=a&state=" + state, null));
+            boolean mine = who.startsWith("me@");
+            assertEquals(mine ? "/" : "/login.html?error=account", end);
+            assertEquals(mine ? 200 : 401, send("GET", "/years/2027", null).statusCode());
+        }
+    }
+
+    @Test
+    void wrongGuessesOnlyLockTheOneGuessing() throws Exception {
+        for (int i = 0; i < 6; i++) {
+            guessFrom("203.0.113.9", "wrong");
+        }
+        assertEquals("/login.html?error=locked", location(guessFrom("203.0.113.9", PASSWORD)));
+        assertEquals("/", location(guessFrom("198.51.100.4", PASSWORD)));
+    }
+
+    private HttpResponse<String> guessFrom(String address, String password) throws IOException, InterruptedException {
+        return client.send(request("/login")
+                .header("X-Forwarded-For", address)
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString("password=" + password))
+                .build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static String location(HttpResponse<String> response) {
+        return response.headers().firstValue("Location").orElse("");
+    }
+
+    private HttpResponse<String> form(String path, String body) throws IOException, InterruptedException {
+        return client.send(request(path)
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static String codeIn(String json) {
+        return json.replaceAll(".*\"recoveryCode\":\"([^\"]+)\".*", "$1");
     }
 
     private void logIn(String password) throws IOException, InterruptedException {
