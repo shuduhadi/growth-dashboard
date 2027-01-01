@@ -105,6 +105,8 @@ async function saveDay(event) {
   save.classList.add("saved");
   save.textContent = "Saved";
   message.textContent = selectedDate === today && isThisYear ? "That’s today done." : "Day filled in.";
+  const reached = await growGarden();
+  if (reached) message.textContent = `${reached} flowers in your garden. Look how far you’ve come!`;
 }
 
 // ---------- the rest of the page ----------
@@ -254,21 +256,11 @@ function isBirthday(birthday) {
   return realToday.slice(5) === day;
 }
 
-// A note that stays for the day, and petals that fall once
+// A note that stays for the day, and falling petals
 function celebrate() {
   const note = element("p", "🎂 It’s your day. Enjoy it, and here’s to another year of blooming.", "panel notice birthday");
   document.querySelector("main").prepend(note);
-  const petals = element("div", undefined, "petals");
-  petals.setAttribute("aria-hidden", "true");
-  for (let i = 0; i < 40; i++) {
-    const petal = element("i");
-    petal.style.left = `${Math.random() * 100}%`;
-    petal.style.animationDelay = `${Math.random() * 3}s`;
-    petal.style.animationDuration = `${4 + Math.random() * 3}s`;
-    petals.append(petal);
-  }
-  document.body.append(petals);
-  setTimeout(() => petals.remove(), 10000);
+  dropPetals();
 }
 
 async function start() {
@@ -283,6 +275,7 @@ async function start() {
   pillars = await getJson(`/years/${year}/pillars`, []);
   showPillars();
   await loadNumbers();
+  await showGarden();
   await loadGoals();
   await openDay(today);
 }

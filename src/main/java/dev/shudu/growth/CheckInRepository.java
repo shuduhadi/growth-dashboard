@@ -97,6 +97,23 @@ public class CheckInRepository {
         }
     }
 
+    public Streak streak(LocalDate today) throws SQLException {
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                     "SELECT check_date FROM check_ins WHERE check_date <= ? ORDER BY check_date")) {
+
+            statement.setObject(1, today);
+
+            List<LocalDate> dates = new ArrayList<>();
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    dates.add(rows.getObject("check_date", LocalDate.class));
+                }
+            }
+            return Streak.of(dates, today);
+        }
+    }
+
     // Total minutes for each area between two dates, for the chart
     public List<AreaTime> timePerArea(LocalDate from, LocalDate to) throws SQLException {
         // Areas are added up across years, and shown under the name they have in the year of "to"

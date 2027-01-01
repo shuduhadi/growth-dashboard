@@ -89,7 +89,9 @@ function leftOverItem(goal) {
   const item = element("li", undefined, "left-over");
   const choices = element("div", undefined, "chips");
   const choose = (text, changes) => chip(text, false, async () => {
-    if (await updateGoal(goal, changes)) load();
+    if (!await updateGoal(goal, changes)) return;
+    if (changes.done) dropPetals(24);
+    load();
   });
   // A goal from last year moves to the same area in this year's plan
   const fromLastYear = lastYear.includes(goal);

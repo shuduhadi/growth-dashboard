@@ -105,6 +105,17 @@ class AppTest {
     }
 
     @Test
+    void countsTheStreak() throws Exception {
+        assertEquals(401, send("GET", "/streak?today=2027-01-15", null).statusCode());
+        logIn(PASSWORD);
+        send("PUT", "/check-ins/2027-01-13", "{\"minutes\": 5}");
+        send("PUT", "/check-ins/2027-01-14", "{\"minutes\": 5}");
+        assertEquals("{\"current\":2,\"best\":2}", send("GET", "/streak?today=2027-01-15", null).body());
+        assertEquals("{\"current\":0,\"best\":2}", send("GET", "/streak?today=2027-01-20", null).body());
+        assertEquals(400, send("GET", "/streak?today=soon", null).statusCode());
+    }
+
+    @Test
     void addsAndTicksAGoal() throws Exception {
         logIn(PASSWORD);
         assertEquals(201, send("POST", "/goals", "{\"pillarId\": 1, \"month\": 1, \"title\": \"Read\"}").statusCode());

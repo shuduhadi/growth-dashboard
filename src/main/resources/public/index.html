@@ -53,6 +53,20 @@
         <p id="message" role="status"></p>
       </form>
 
+      <section class="panel garden-panel">
+        <div>
+          <h2 id="garden-title">My garden</h2>
+          <p id="garden-count" class="garden-count"></p>
+          <div id="streak" hidden>
+            <p id="streak-now" class="streak-now"></p>
+            <p id="streak-best"></p>
+            <p class="hint">One missed day a week won’t break it.</p>
+          </div>
+          <p class="key garden-key"><span><i class="with"></i>with devotional</span> <span><i></i>other days</span></p>
+        </div>
+        <div id="garden" class="garden"></div>
+      </section>
+
       <section class="panel chart-panel">
         <div class="panel-head">
           <h2>Where my time went</h2>
@@ -102,6 +116,7 @@
     </div>
   </main>
   <script src="/common.js"></script>
+  <script src="/garden.js"></script>
   <script src="/app.js"></script>
   <script src="/lists.js"></script>
   <script src="/habit-ticks.js"></script>

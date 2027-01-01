@@ -31,7 +31,8 @@ I'm also using it to practise building a secure Java backend from scratch, inclu
 - **Reviews:** weekly, quarterly and yearly, next to the monthly reflection
 - **Progress:** time, scores, goals, habits and savings, year beside year
 - **Download:** a whole year as one file, from Year setup
-- **No streaks:** it shows "5 of the last 7 days", so one missed day never resets you to zero
+- **Kind streaks:** one missed day a week is forgiven, your best streak is kept, and it never shows a zero
+- **A garden:** every check-in of the year is a flower, and flowers never disappear
 - **Light and dark mode,** on a phone or a laptop
 
 <img src="docs/light.png" alt="The dashboard in light mode, with sample data" width="68%"> <img src="docs/phone.png" alt="The check-in on a phone" width="21%">

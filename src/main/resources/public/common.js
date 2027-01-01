@@ -49,6 +49,21 @@ function element(tag, text, className) {
   return el;
 }
 
+// Petals that fall once, for good moments
+function dropPetals(count = 40) {
+  const petals = element("div", undefined, "petals");
+  petals.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < count; i++) {
+    const petal = element("i");
+    petal.style.left = `${Math.random() * 100}%`;
+    petal.style.animationDelay = `${Math.random() * 1.5}s`;
+    petal.style.animationDuration = `${4 + Math.random() * 3}s`;
+    petals.append(petal);
+  }
+  document.body.append(petals);
+  setTimeout(() => petals.remove(), 9000);
+}
+
 // ---------- goals, used on both pages ----------
 
 const updateGoal = (goal, changes) => {
@@ -65,7 +80,9 @@ function goalItem(goal, onChange, extra) {
   tick.setAttribute("aria-checked", goal.done);
   tick.append(element("i"), element("span", goal.title));
   tick.addEventListener("click", async () => {
-    if (await updateGoal(goal, { done: !goal.done })) onChange();
+    if (!await updateGoal(goal, { done: !goal.done })) return;
+    if (!goal.done) dropPetals(24);
+    onChange();
   });
   const area = element("small", goal.area);
   area.dataset.area = goal.area;
