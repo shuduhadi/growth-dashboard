@@ -49,7 +49,7 @@ public class EntryRoutes {
 
     @SuppressWarnings("unchecked")
     private static Map<String, Object> data(Context ctx, String kind) {
-        Map<String, Object> data = ctx.bodyAsClass(Map.class);
+        Map<String, Object> data = ctx.bodyValidator(Map.class).get();
         String problem = EntryKinds.problem(kind, data);
         if (problem != null) {
             throw new BadRequestResponse(problem);

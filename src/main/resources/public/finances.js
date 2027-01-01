@@ -1,4 +1,9 @@
-const rand = (amount) => `R ${Number(amount ?? 0).toLocaleString("en-ZA", { maximumFractionDigits: 2 })}`;
+// R 800, or R 120,50 when there are cents
+function rand(amount) {
+  const cents = Number.isInteger(Number(amount ?? 0)) ? 0 : 2;
+  return `R ${Number(amount ?? 0).toLocaleString("en-ZA", { minimumFractionDigits: cents, maximumFractionDigits: cents })}`;
+}
+
 const amount = (key, label, example) => ({ key, label, type: "number", example });
 
 let month = thisMonth;
@@ -8,8 +13,11 @@ const summary = element("section", undefined, "panel");
 async function showSummary() {
   const [categories, money] = await Promise.all([loadEntries("category"), loadEntries("money")]);
   const inMonth = money.filter((m) => m.data.month === month);
-  const spent = (name) => inMonth.filter((m) => m.data.category === name)
-    .reduce((sum, m) => sum + (m.data.amount ?? 0), 0);
+  const add = (list) => list.reduce((sum, m) => sum + (m.data.amount ?? 0), 0);
+  const spent = (name) => add(inMonth.filter((m) => m.data.category === name));
+  // Without a category that says so, there is no telling if it came in or went out
+  const sorted = categories.filter((c) => c.data.type).map((c) => c.data.name);
+  const unsorted = add(inMonth.filter((m) => !sorted.includes(m.data.category)));
 
   const picker = element("select");
   picker.setAttribute("aria-label", "Month");
@@ -38,6 +46,9 @@ async function showSummary() {
   box.append(categories.length ? table : element("p", "Add a category to see budget against actual.", "empty"));
   summary.replaceChildren(element("h2", "The month"), picker, box,
     element("p", `In ${rand(totals.income)} · Out ${rand(totals.expense)} · Left over ${rand(totals.income - totals.expense)}`, "hint"));
+  if (unsorted) {
+    summary.append(element("p", `${rand(unsorted)} isn’t counted yet. Give it a category that is income or expense.`, "hint"));
+  }
 }
 
 let entries;

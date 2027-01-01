@@ -126,7 +126,7 @@ public class SetupRoutes {
     }
 
     private static String areaName(Context ctx) {
-        String name = ctx.bodyAsClass(AreaName.class).name();
+        String name = ctx.bodyValidator(AreaName.class).get().name();
         if (name == null || name.isBlank() || name.strip().length() > 40) {
             throw new BadRequestResponse("an area name must be 1 to 40 characters");
         }

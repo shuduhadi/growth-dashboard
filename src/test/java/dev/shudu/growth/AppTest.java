@@ -337,6 +337,14 @@ class AppTest {
     }
 
     @Test
+    void refusesAnEmptyBody() throws Exception {
+        logIn(PASSWORD);
+        assertEquals(400, send("POST", "/years/2027/areas", "null").statusCode());
+        assertEquals(400, send("POST", "/years/2027/entries/task", "null").statusCode());
+        assertEquals(400, send("POST", "/years/2027/entries/task", "").statusCode());
+    }
+
+    @Test
     void cannotRecoverWithoutACode() throws Exception {
         assertEquals(400, form("/recover", "code=&password=another-new-one").statusCode());
     }

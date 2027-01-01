@@ -203,7 +203,8 @@ async function fillMenu() {
   });
 
   if (!years.map(String).includes(year)) {
-    if (location.pathname === "/setup.html") return;
+    // Someone can leave, or invite people, before starting a year
+    if (["/setup.html", "/me.html", "/people.html"].includes(location.pathname)) return;
     if (years.length === 0) {
       welcome();
       return;
