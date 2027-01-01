@@ -309,7 +309,9 @@ main a:not([class]) { color: light-dark(var(--pink-dark), #ff8cc6); font-weight:
 
 /* First visit */
 body.first-run main > :not(.welcome) { display: none; }
+body.first-run main { display: grid; align-self: start; place-content: center; min-height: 100vh; }
 .welcome { max-width: 520px; }
+@media (max-width: 760px) { body.first-run main { display: block; min-height: 0; } }
 .welcome ol { margin: 20px 0; padding-left: 20px; }
 .welcome li { margin-bottom: 12px; }
 .welcome li strong, .welcome li span { display: block; }
