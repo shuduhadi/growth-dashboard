@@ -4,6 +4,17 @@ A private growth tracker with a daily check-in that takes under two minutes.
 
 ![The dashboard in dark mode, with sample data](docs/dark.png)
 
+## A look inside
+
+All the data in these pictures is made up.
+
+<p>
+  <img src="docs/garden.jpg" alt="The garden, where every check-in grows a flower" width="49%">
+  <img src="docs/overview.jpg" alt="The Overview page" width="49%">
+  <img src="docs/pages.jpg" alt="Some of the pages in the app" width="49%">
+  <img src="docs/colours.jpg" alt="The five colour sets" width="49%">
+</p>
+
 ## Why I built it
 
 I've started journals and trackers before and lost track of them. I'm building this one to be hard to abandon: a daily check-in takes under two minutes, and missing a day doesn't mean starting over.
