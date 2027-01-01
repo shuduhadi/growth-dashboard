@@ -105,6 +105,10 @@ You need Java 21+, Maven and PostgreSQL.
 
 The password in `.env` is only the first one. Change it under **Password** in the menu, and write down the recovery code it shows. If you forget the password, use **Forgot password?** on the login page, with your recovery code or **Reset with Google**. If the code is lost too, run `./scripts/reset-password.sh` on the laptop.
 
+## Your name in the greeting
+
+The Overview says "Morning" with no name. To add yours, put `GREETING_NAME=Sam` in `.env` and restart the app.
+
 ## Daily reminder
 
 At 20:00, if you have not checked in, the app can send "Two minutes for today's check-in?" to your phone.

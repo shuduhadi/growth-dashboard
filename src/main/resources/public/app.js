@@ -247,7 +247,9 @@ for (const tab of tabs) {
 
 async function start() {
   const hour = new Date().getHours();
-  byId("greeting").textContent = `${hour < 12 ? "Morning" : hour < 18 ? "Afternoon" : "Evening"}, Shudu`;
+  const time = hour < 12 ? "Morning" : hour < 18 ? "Afternoon" : "Evening";
+  const { name } = await getJson("/greeting", { name: "" });
+  byId("greeting").textContent = name ? `${time}, ${name}` : time;
 
   pillars = await getJson(`/years/${year}/pillars`, []);
   showPillars();

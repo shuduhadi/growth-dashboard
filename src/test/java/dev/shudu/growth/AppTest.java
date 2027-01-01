@@ -72,6 +72,17 @@ class AppTest {
     }
 
     @Test
+    void startsAYearInOneStepAndGreetsWithoutAName() throws Exception {
+        assertEquals(401, send("GET", "/greeting", null).statusCode());
+        logIn(PASSWORD);
+        assertEquals("{\"name\":\"\"}", send("GET", "/greeting", null).body());
+        String empty = """
+                {"year": 2031, "from": null, "words": false, "areas": false, "goals": false, "schedule": false, "habits": false, "categories": false}""";
+        assertEquals(201, send("POST", "/years", empty).statusCode());
+        assertEquals("[]", send("GET", "/years/2031/pillars", null).body());
+    }
+
+    @Test
     void savesACheckIn() throws Exception {
         logIn(PASSWORD);
         String body = """

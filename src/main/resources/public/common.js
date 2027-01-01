@@ -212,9 +212,24 @@ function welcome() {
     step.append(element("strong", title), element("span", detail));
     steps.append(step);
   }
-  const start = element("a", "Start my year", "button-link");
-  start.href = "/setup.html";
-  card.append(element("h1", "Welcome to Bloom365"), element("p", "This is your space to plan a year and see it add up."), steps, start);
+  const start = element("button", "Start my year", "button-link");
+  start.type = "button";
+  const message = element("p");
+  message.setAttribute("role", "status");
+  start.addEventListener("click", async () => {
+    start.disabled = true;
+    const saved = await sendJson("POST", "/years", {
+      year: Number(year), from: null,
+      words: false, areas: false, goals: false, schedule: false, habits: false, categories: false,
+    });
+    if (saved) {
+      location.href = `/setup.html?year=${year}`;
+      return;
+    }
+    start.disabled = false;
+    message.textContent = "That didn’t work. Please try again.";
+  });
+  card.append(element("h1", "Welcome to Bloom365"), element("p", "This is your space to plan a year and see it add up."), steps, start, message);
   document.body.classList.add("first-run");
   document.querySelector("main").prepend(card);
 }
