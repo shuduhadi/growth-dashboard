@@ -171,6 +171,7 @@ function buildMenu() {
   logout.method = "post";
   logout.action = "/logout";
   const out = element("button", "Log out", "nav-button");
+  out.dataset.icon = "leave";
   logout.append(out);
   nav.replaceChildren(name, open, picker, links, principle, theme, logout);
 }
@@ -330,6 +331,7 @@ function currentTheme() {
 
 function showThemeButton() {
   themeButton.textContent = currentTheme() === "dark" ? "Light mode" : "Dark mode";
+  themeButton.dataset.icon = currentTheme() === "dark" ? "sun" : "moon";
 }
 
 function switchTheme() {
