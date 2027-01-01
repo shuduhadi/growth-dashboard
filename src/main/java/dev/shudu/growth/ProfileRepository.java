@@ -1,7 +1,6 @@
 package dev.shudu.growth;
 
 import java.sql.Connection;
-import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -11,10 +10,12 @@ public class ProfileRepository {
 
     private final DataSource dataSource;
     private final int userId;
+    private final Vault.Words words;
 
-    public ProfileRepository(DataSource dataSource, int userId) {
+    public ProfileRepository(DataSource dataSource, int userId, Vault.Words words) {
         this.dataSource = dataSource;
         this.userId = userId;
+        this.words = words;
     }
 
     public Profile find() throws SQLException {
@@ -24,7 +25,7 @@ public class ProfileRepository {
             statement.setInt(1, userId);
             try (ResultSet rows = statement.executeQuery()) {
                 return rows.next()
-                        ? new Profile(rows.getString("name"), rows.getString("birthday"), rows.getString("colours"))
+                        ? new Profile(words.open(rows.getString("name")), words.open(rows.getString("birthday")), rows.getString("colours"))
                         : new Profile("", null, "ember");
             }
         }
@@ -39,8 +40,8 @@ public class ProfileRepository {
                      SET name = EXCLUDED.name, birthday = EXCLUDED.birthday
                      """)) {
             statement.setInt(1, userId);
-            statement.setString(2, profile.name());
-            statement.setDate(3, profile.birthday() == null ? null : Date.valueOf(profile.birthday()));
+            statement.setString(2, words.lock(profile.name()));
+            statement.setString(3, words.lock(profile.birthday()));
             statement.executeUpdate();
         }
     }

@@ -14,10 +14,12 @@ public class ReflectionRepository {
 
     private final DataSource dataSource;
     private final int userId;
+    private final Vault.Words words;
 
-    public ReflectionRepository(DataSource dataSource, int userId) {
+    public ReflectionRepository(DataSource dataSource, int userId, Vault.Words words) {
         this.dataSource = dataSource;
         this.userId = userId;
+        this.words = words;
     }
 
     // A month's answers and scores. Empty if nothing is written yet.
@@ -46,8 +48,8 @@ public class ReflectionRepository {
                 if (!row.next()) {
                     return new Reflection(null, null, null, null, scores);
                 }
-                return new Reflection(row.getString("proud"), row.getString("challenged"),
-                        row.getString("learned"), row.getString("focus"), scores);
+                return new Reflection(words.open(row.getString("proud")), words.open(row.getString("challenged")),
+                        words.open(row.getString("learned")), words.open(row.getString("focus")), scores);
             }
         }
     }
@@ -97,10 +99,10 @@ public class ReflectionRepository {
             connection.setAutoCommit(false);
             try (PreparedStatement statement = connection.prepareStatement(answers)) {
                 statement.setInt(1, month);
-                statement.setString(2, reflection.proud());
-                statement.setString(3, reflection.challenged());
-                statement.setString(4, reflection.learned());
-                statement.setString(5, reflection.focus());
+                statement.setString(2, words.lock(reflection.proud()));
+                statement.setString(3, words.lock(reflection.challenged()));
+                statement.setString(4, words.lock(reflection.learned()));
+                statement.setString(5, words.lock(reflection.focus()));
                 statement.setInt(6, year);
                 statement.setInt(7, userId);
                 statement.executeUpdate();

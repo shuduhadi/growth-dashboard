@@ -2,6 +2,7 @@ package dev.shudu.growth;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.javalin.Javalin;
@@ -33,6 +34,7 @@ import org.postgresql.ds.PGSimpleDataSource;
 class AccountsTest {
 
     private static final String PASSWORD = "a-test-password";
+    private static final Vault VAULT = new Vault("dGVzdC1vbmx5LXRlc3Qtb25seS10ZXN0LW9ubHktMTI=");
     private static final String EMPTY_YEAR = """
             {"year":2027,"from":null,"words":false,"areas":false,"goals":false,
              "schedule":false,"habits":false,"categories":false}""";
@@ -60,7 +62,7 @@ class AccountsTest {
                             .formatted(nonce, googleAccount, googleAccount);
                     return "x." + Base64.getUrlEncoder().encodeToString(claims.getBytes()) + ".x";
                 });
-        app = App.create(dataSource, BCrypt.hashpw(PASSWORD, BCrypt.gensalt(4)), google, false).start("localhost", 0);
+        app = App.create(dataSource, VAULT, BCrypt.hashpw(PASSWORD, BCrypt.gensalt(4)), google, false).start("localhost", 0);
     }
 
     @AfterEach
@@ -75,6 +77,8 @@ class AccountsTest {
         assertEquals("/login.html?error=invite", new Visitor().google("thandi", "made-up"));
 
         String code = invite(owner);
+        HttpResponse<String> withoutAgreeing = new Visitor().send("GET", "/google/login?invite=" + code, null);
+        assertEquals("/join.html?code=" + code, withoutAgreeing.headers().firstValue("Location").orElse(""));
         Visitor thandi = new Visitor();
         assertEquals("/", thandi.google("thandi", code));
         assertEquals(200, thandi.status("GET", "/years", null));
@@ -218,13 +222,22 @@ class AccountsTest {
             statement.execute("INSERT INTO areas (name) VALUES ('Faith')");
             statement.execute("INSERT INTO pillars (year_id, area_id, name, position) VALUES (1, 1, 'Quiet time', 1)");
             statement.execute("INSERT INTO check_ins (check_date, pillar_id, minutes, note) VALUES ('2027-01-01', 1, 20, 'old note')");
+            statement.execute("INSERT INTO entries (year_id, kind, data) VALUES (1, 'journal', '{\"text\":\"old entry\"}')");
             statement.execute("INSERT INTO profile (id, name, colours) VALUES (1, 'Old name', 'dusk')");
         }
         Flyway.configure().dataSource(dataSource).load().migrate();
+        assertTrue(everythingInTheDatabase().contains("old note"));
+        VAULT.prepare(dataSource);
+        String after = everythingInTheDatabase();
+        for (String saved : List.of("My 2027", "Faith", "Quiet time", "old note", "Old name", "old entry")) {
+            assertFalse(after.contains(saved), saved);
+        }
+        VAULT.prepare(dataSource); // running it again changes nothing
+        assertEquals(after, everythingInTheDatabase());
 
         Visitor owner = owner();
         String mine = owner.send("GET", "/export", null).body();
-        for (String saved : List.of("My 2027", "Faith", "old note", "Old name", "dusk", "\"minutes\":20")) {
+        for (String saved : List.of("My 2027", "Faith", "old note", "Old name", "dusk", "old entry", "\"minutes\":20")) {
             assertTrue(mine.contains(saved), saved);
         }
         String guests = guest(owner, "thandi").send("GET", "/export", null).body();
@@ -232,7 +245,49 @@ class AccountsTest {
         assertFalse(guests.contains("Old name"));
     }
 
+    @Test
+    void theDatabaseHoldsNothingReadable() throws Exception {
+        Visitor owner = owner();
+        fill(owner, "ownersecret");
+        Visitor guest = guest(owner, "thandi");
+        fill(guest, "guestsecret");
+        guest.send("POST", "/years", EMPTY_YEAR.replace("2027,\"from\":null", "2028,\"from\":2027").replace("false", "true"));
+        assertTrue(guest.send("GET", "/years/2028", null).body().contains("guestsecret"));
+
+        String database = everythingInTheDatabase();
+        for (String typed : List.of("ownersecret", "guestsecret", "Faith", "2000-05-17")) {
+            assertFalse(database.contains(typed), typed);
+        }
+    }
+
+    @Test
+    void onlyTheRightKeyAndPersonOpenText() throws Exception {
+        String locked = VAULT.of(2).lock("hello");
+        assertEquals("hello", VAULT.of(2).open(locked));
+        assertFalse(locked.equals(VAULT.of(2).lock("hello"))); // the same words never look the same
+        assertThrows(IllegalStateException.class, () -> VAULT.of(1).open(locked));
+
+        VAULT.prepare(dataSource);
+        Vault wrong = new Vault(Base64.getEncoder().encodeToString(new byte[32]));
+        assertThrows(IllegalStateException.class, () -> wrong.prepare(dataSource));
+    }
+
     // ---------- helpers ----------
+
+    // Every row of every table, the way someone looking at the database would see it
+    private String everythingInTheDatabase() throws SQLException {
+        StringBuilder all = new StringBuilder();
+        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
+            for (String table : tables()) {
+                try (ResultSet rows = statement.executeQuery("SELECT t::text FROM " + table + " t")) {
+                    while (rows.next()) {
+                        all.append(rows.getString(1)).append('\n');
+                    }
+                }
+            }
+        }
+        return all.toString();
+    }
 
     private void clean(String upTo) {
         var flyway = Flyway.configure().dataSource(dataSource).cleanDisabled(false);
@@ -291,6 +346,14 @@ class AccountsTest {
 
     // How many rows there are in the whole database, whatever tables are added later
     private long allRows() throws SQLException {
+        long total = 0;
+        for (String table : tables()) {
+            total += number("SELECT count(*) FROM " + table);
+        }
+        return total;
+    }
+
+    private List<String> tables() throws SQLException {
         List<String> tables = new ArrayList<>();
         try (Connection connection = dataSource.getConnection();
              Statement statement = connection.createStatement();
@@ -300,11 +363,7 @@ class AccountsTest {
                 tables.add(rows.getString(1));
             }
         }
-        long total = 0;
-        for (String table : tables) {
-            total += number("SELECT count(*) FROM " + table);
-        }
-        return total;
+        return tables;
     }
 
     private List<Integer> dueAt(String time) throws SQLException {
@@ -319,7 +378,7 @@ class AccountsTest {
 
         // Signs in with Google and returns where the app sends them
         String google(String account, String code) throws IOException, InterruptedException {
-            String start = location(send("GET", "/google/login" + (code == null ? "" : "?invite=" + code), null));
+            String start = location(send("GET", "/google/login" + (code == null ? "" : "?agree=yes&invite=" + code), null));
             googleAccount = account;
             nonce = start.replaceAll(".*[?&]nonce=([^&]+).*", "$1");
             return location(send("GET",

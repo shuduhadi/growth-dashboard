@@ -18,12 +18,13 @@ public class App {
 
     private static final int THIRTY_DAYS = 30 * 24 * 60 * 60; // in seconds
 
-    public static Javalin create(DataSource dataSource, String passwordHash) {
-        return create(dataSource, passwordHash, null, false);
+    public static Javalin create(DataSource dataSource, Vault vault, String passwordHash) {
+        return create(dataSource, vault, passwordHash, null, false);
     }
 
-    static Javalin create(DataSource dataSource, String passwordHash, GoogleSignIn google, boolean https) {
-        Auth auth = new Auth(dataSource, passwordHash);
+    static Javalin create(DataSource dataSource, Vault vault, String passwordHash, GoogleSignIn google,
+            boolean https) {
+        Auth auth = new Auth(dataSource, vault, passwordHash);
 
         Javalin app = Javalin.create(config -> {
             config.staticFiles.add("/public");
@@ -201,9 +202,11 @@ public class App {
         }
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws SQLException {
+        Vault vault = new Vault(Database.requireEnv("DATA_KEY"));
         DataSource dataSource = Database.connect();
-        create(dataSource, Database.requireEnv("APP_PASSWORD_HASH"), GoogleSignIn.fromEnv(System.getenv()),
+        vault.prepare(dataSource);
+        create(dataSource, vault, Database.requireEnv("APP_PASSWORD_HASH"), GoogleSignIn.fromEnv(System.getenv()),
                 String.valueOf(System.getenv("APP_URL")).startsWith("https://"))
                 .start("localhost", 7070);
         Reminder.start(dataSource, System.getenv("NTFY_TOPIC"), System.getenv("REMINDER_TIME"));

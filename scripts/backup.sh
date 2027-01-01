@@ -17,8 +17,15 @@ PGPASSWORD="$DB_PASSWORD" pg_dump --format=custom -h localhost -U "$DB_USER" gro
   | age --encrypt --recipient "$BACKUP_PUBLIC_KEY" --output "$part"
 mv "$part" "$folder/$file"
 
+# The entries in the backup are scrambled, so they are no use without this key. It is locked the same way.
+if [ -n "${DATA_KEY:-}" ]; then
+  printf '%s' "$DATA_KEY" | age --encrypt --recipient "$BACKUP_PUBLIC_KEY" --output "$part"
+  mv "$part" "$folder/data-key.age"
+fi
+
 cd "$folder"
 git add "$file"
+if [ -f data-key.age ]; then git add data-key.age; fi
 git commit --quiet -m "Backup $(date +%F)"
 git push --quiet
 

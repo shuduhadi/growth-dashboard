@@ -17,10 +17,12 @@ public class GoalRepository {
 
     private final DataSource dataSource;
     private final int userId;
+    private final Vault.Words words;
 
-    public GoalRepository(DataSource dataSource, int userId) {
+    public GoalRepository(DataSource dataSource, int userId, Vault.Words words) {
         this.dataSource = dataSource;
         this.userId = userId;
+        this.words = words;
     }
 
     // Every goal in a year's plan, except the ones you let go
@@ -57,9 +59,9 @@ public class GoalRepository {
                     goals.add(new Goal(
                             rows.getInt("id"),
                             rows.getInt("pillar_id"),
-                            rows.getString("area"),
+                            words.open(rows.getString("area")),
                             rows.getObject("month", Integer.class),
-                            rows.getString("title"),
+                            words.open(rows.getString("title")),
                             rows.getBoolean("done"),
                             rows.getBoolean("dropped"),
                             rows.getBoolean("carried")));
@@ -81,7 +83,7 @@ public class GoalRepository {
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setObject(1, goal.month(), Types.INTEGER);
-            statement.setString(2, goal.title().strip());
+            statement.setString(2, words.lock(goal.title().strip()));
             statement.setInt(3, goal.pillarId());
             statement.setInt(4, userId);
 
@@ -140,7 +142,7 @@ public class GoalRepository {
 
             statement.setInt(1, goal.pillarId());
             statement.setObject(2, goal.month());
-            statement.setString(3, goal.title().strip());
+            statement.setString(3, words.lock(goal.title().strip()));
             statement.setBoolean(4, goal.done());
             statement.setBoolean(5, goal.dropped());
             statement.setInt(6, id);

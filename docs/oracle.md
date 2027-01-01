@@ -118,3 +118,9 @@ That email opens your account. Your password still works too. Anyone else needs 
 ```
 
 Keep the server updated: `sudo apt update && sudo apt upgrade` now and then.
+
+Each backup also holds `data-key.age`, a locked copy of `DATA_KEY`. To restore on a new server, put that key in `.env` before starting the app. On the machine with your backup key:
+
+```bash
+age --decrypt --identity growth-backup-key.txt data-key.age
+```

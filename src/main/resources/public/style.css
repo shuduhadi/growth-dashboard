@@ -54,6 +54,10 @@ nav .links a { margin-left: 10px; padding: 11px 14px; }
 .login .logo { justify-self: center; width: 112px; height: 112px; margin: 4px 0 16px; }
 .login .logo + h1 { font-size: 42px; text-align: center; }
 .login .logo ~ p { text-align: center; }
+.agree { display: flex; align-items: flex-start; gap: 12px; margin-top: 18px; cursor: pointer; }
+.agree a { color: inherit; }
+.agree input { flex: none; width: 22px; height: 22px; accent-color: var(--accent); }
+.login .agree ~ .button-link { margin: 18px 0 4px; }
 #menu { display: none; }
 #year-picker { min-height: 40px; margin: 0 0 8px; padding: 0 10px; border: 1px solid var(--border); border-radius: 12px; }
 option { background: var(--solid); color: var(--text); }
@@ -455,15 +459,37 @@ nav .colours button[aria-pressed="true"] { background: var(--current); box-shado
 /* Account, invite and privacy pages */
 .copyable { margin: 12px 0; padding: 12px 14px; border: 1px dashed var(--border); border-radius: 12px; overflow-wrap: anywhere; user-select: all; }
 .steps { margin-top: 6px; padding-left: 20px; }
-.steps li, .reading li { display: list-item; border: 0; }
+.steps li { display: list-item; border: 0; }
 .people li { justify-content: space-between; align-items: center; }
 .stack .panel > .row { flex-wrap: wrap; }
 .people span { min-width: 0; overflow-wrap: anywhere; }
 .people small { display: block; color: var(--muted); }
 .people .text-button { flex: none; margin: 0; }
 .reading { display: block; }
-.reading main { max-width: 660px; font-size: 16px; line-height: 1.55; }
-.reading h1 { margin-bottom: 16px; }
-.reading h2 { margin: 26px 0 8px; }
-.reading ul { padding-left: 20px; }
-.reading li { margin-bottom: 8px; }
+.reading main { max-width: 860px; padding: 48px 20px 56px; line-height: 1.55; }
+.reading header { display: block; margin-bottom: 28px; text-align: center; }
+.reading .logo { width: 84px; height: 84px; margin: 0 auto 14px; }
+.reading h1 { font-size: 42px; }
+.reading header p { max-width: 26em; margin: 10px auto 0; color: var(--muted); font-size: 18px; }
+.reading ul { margin: 0; }
+.reading li { border: 0; }
+.promises { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.promises li { display: block; padding: 18px; border-radius: 18px; background: var(--current); font-size: 16px; font-weight: 700; line-height: 1.35; text-align: center; text-wrap: balance; }
+.promises li::before { display: block; width: 26px; height: 26px; margin: 0 auto 10px; background: var(--done-text); }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0 26px; }
+.cards .wide { grid-column: 1 / -1; }
+.cards h2 { margin-bottom: 10px; color: var(--done-text); font-size: 20px; }
+.cards li { display: block; padding: 0; color: var(--muted); }
+.cards li + li, .cards p + p, .cards ul + p { margin-top: 10px; }
+.updated { margin-bottom: 22px; color: var(--muted); text-align: center; }
+.cards p { color: var(--muted); }
+.cards strong { color: var(--text); font-weight: 700; }
+.reading .button-link { max-width: 320px; margin: 0 auto; }
+@media (max-width: 760px) {
+  .reading main { padding-top: 32px; }
+  .promises, .cards { grid-template-columns: minmax(0, 1fr); }
+  .promises li { display: flex; align-items: center; gap: 12px; padding: 14px 18px; text-align: left; }
+  .promises li::before { flex: none; margin: 0; }
+}
+[data-icon="lock"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V7.5a4 4 0 0 1 8 0V11'/%3E%3C/svg%3E"); }
+[data-icon="heart"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20.500S3.500 15.500 3.500 9.300A4.600 4.600 0 0 1 12 6.800a4.600 4.600 0 0 1 8.500 2.500C20.500 15.500 12 20.500 12 20.500z'/%3E%3C/svg%3E"); }

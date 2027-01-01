@@ -5,18 +5,23 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import javax.sql.DataSource;
 
 public class YearRepository {
 
     private final DataSource dataSource;
     private final int userId;
+    private final Vault.Words words;
 
-    public YearRepository(DataSource dataSource, int userId) {
+    public YearRepository(DataSource dataSource, int userId, Vault.Words words) {
         this.dataSource = dataSource;
         this.userId = userId;
+        this.words = words;
     }
 
     public List<Integer> all() throws SQLException {
@@ -53,11 +58,11 @@ public class YearRepository {
                 if (!rows.next()) {
                     return Optional.empty();
                 }
-                String title = rows.getString("title");
-                String principle = rows.getString("principle");
-                String vision = rows.getString("vision");
-                String mission = rows.getString("mission");
-                String letter = rows.getString("letter");
+                String title = words.open(rows.getString("title"));
+                String principle = words.open(rows.getString("principle"));
+                String vision = words.open(rows.getString("vision"));
+                String mission = words.open(rows.getString("mission"));
+                String letter = words.open(rows.getString("letter"));
 
                 List<Quarter> quarters = new ArrayList<>();
                 for (int i = 0; i < 4; i++) {
@@ -66,7 +71,7 @@ public class YearRepository {
                 do {
                     int quarter = rows.getInt("quarter");
                     if (quarter > 0) {
-                        quarters.set(quarter - 1, new Quarter(rows.getString("theme"), rows.getString("focus")));
+                        quarters.set(quarter - 1, new Quarter(words.open(rows.getString("theme")), words.open(rows.getString("focus"))));
                     }
                 } while (rows.next());
 
@@ -77,7 +82,7 @@ public class YearRepository {
 
     // Saves the words and quarters of a year that exists
     public void save(int year, Year changes) throws SQLException {
-        String words = """
+        String texts = """
                 UPDATE years SET title = ?, principle = ?, vision = ?, mission = ?, letter = ?
                 WHERE year = ? AND user_id = ?
                 """;
@@ -90,12 +95,12 @@ public class YearRepository {
         // Both happen, or neither does. Closing without a commit rolls back.
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
-            try (PreparedStatement statement = connection.prepareStatement(words)) {
-                statement.setString(1, changes.title() == null ? "" : changes.title());
-                statement.setString(2, changes.principle());
-                statement.setString(3, changes.vision());
-                statement.setString(4, changes.mission());
-                statement.setString(5, changes.letter());
+            try (PreparedStatement statement = connection.prepareStatement(texts)) {
+                statement.setString(1, words.lock(changes.title() == null ? "" : changes.title()));
+                statement.setString(2, words.lock(changes.principle()));
+                statement.setString(3, words.lock(changes.vision()));
+                statement.setString(4, words.lock(changes.mission()));
+                statement.setString(5, words.lock(changes.letter()));
                 statement.setInt(6, year);
                 statement.setInt(7, userId);
                 statement.executeUpdate();
@@ -103,8 +108,8 @@ public class YearRepository {
             try (PreparedStatement statement = connection.prepareStatement(quarter)) {
                 for (int i = 0; i < changes.quarters().size(); i++) {
                     statement.setInt(1, i + 1);
-                    statement.setString(2, changes.quarters().get(i).theme());
-                    statement.setString(3, changes.quarters().get(i).focus());
+                    statement.setString(2, words.lock(changes.quarters().get(i).theme()));
+                    statement.setString(3, words.lock(changes.quarters().get(i).focus()));
                     statement.setInt(4, year);
                     statement.setInt(5, userId);
                     statement.executeUpdate();
@@ -139,13 +144,7 @@ public class YearRepository {
         int to = request.year();
 
         if (request.words()) {
-            run(connection, """
-                    UPDATE years new
-                    SET title = replace(old.title, old.year::text, new.year::text),
-                        principle = old.principle, vision = old.vision, mission = old.mission
-                    FROM years old
-                    WHERE old.year = ? AND new.year = ? AND old.user_id = ? AND new.user_id = old.user_id
-                    """, from, to, userId);
+            copyWords(connection, from, to);
         }
         if (request.areas()) {
             run(connection, """
@@ -193,26 +192,44 @@ public class YearRepository {
         }
     }
 
+    // The title is opened first, so that a year in it can move on too
+    private void copyWords(Connection connection, int from, int to) throws SQLException {
+        String title = find(from).orElseThrow().title().replace(String.valueOf(from), String.valueOf(to));
+        String sql = """
+                UPDATE years new
+                SET title = ?, principle = old.principle, vision = old.vision, mission = old.mission
+                FROM years old
+                WHERE old.year = ? AND new.year = ? AND old.user_id = ? AND new.user_id = old.user_id
+                """;
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, words.lock(title));
+            statement.setInt(2, from);
+            statement.setInt(3, to);
+            statement.setInt(4, userId);
+            statement.executeUpdate();
+        }
+    }
+
     // Copies one kind of list. Fields named in drop are left behind.
     private void copyEntries(Connection connection, NewYear request, String kind, String... drop)
             throws SQLException {
         String sql = """
                 INSERT INTO entries (year_id, kind, data, position)
-                SELECT new.id, e.kind, e.data - ?::text[], e.position
-                FROM entries e
-                JOIN years old ON old.id = e.year_id
-                CROSS JOIN years new
-                WHERE e.kind = ? AND old.year = ? AND new.year = ?
-                  AND old.user_id = ? AND new.user_id = old.user_id
+                SELECT id, ?, ?, ? FROM years WHERE year = ? AND user_id = ?
                 """;
+        List<Entry> entries = new EntryRepository(dataSource, userId, words).find(request.from(), kind);
 
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setArray(1, connection.createArrayOf("text", drop));
-            statement.setString(2, kind);
-            statement.setInt(3, request.from());
-            statement.setInt(4, request.year());
-            statement.setInt(5, userId);
-            statement.executeUpdate();
+            for (int i = 0; i < entries.size(); i++) {
+                Map<String, Object> data = new LinkedHashMap<>(entries.get(i).data());
+                data.keySet().removeAll(Set.of(drop));
+                statement.setString(1, kind);
+                statement.setString(2, words.lock(EntryRepository.write(data)));
+                statement.setInt(3, i + 1);
+                statement.setInt(4, request.year());
+                statement.setInt(5, userId);
+                statement.executeUpdate();
+            }
         }
     }
 

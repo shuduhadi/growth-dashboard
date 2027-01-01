@@ -14,10 +14,12 @@ public class CheckInRepository {
 
     private final DataSource dataSource;
     private final int userId;
+    private final Vault.Words words;
 
-    public CheckInRepository(DataSource dataSource, int userId) {
+    public CheckInRepository(DataSource dataSource, int userId, Vault.Words words) {
         this.dataSource = dataSource;
         this.userId = userId;
+        this.words = words;
     }
 
     // Saves a day, or updates it if it's already there
@@ -39,7 +41,7 @@ public class CheckInRepository {
             statement.setBoolean(2, checkIn.devotional());
             statement.setObject(3, checkIn.pillarId());
             statement.setInt(4, checkIn.minutes());
-            statement.setString(5, checkIn.note());
+            statement.setString(5, words.lock(checkIn.note()));
             statement.setInt(6, userId);
             statement.executeUpdate();
         }
@@ -67,7 +69,7 @@ public class CheckInRepository {
                         row.getBoolean("devotional"),
                         row.getObject("pillar_id", Integer.class),
                         row.getInt("minutes"),
-                        row.getString("note")));
+                        words.open(row.getString("note"))));
             }
         }
     }
@@ -95,7 +97,7 @@ public class CheckInRepository {
                             rows.getObject("check_date", LocalDate.class).toString(),
                             rows.getBoolean("devotional"),
                             rows.getInt("minutes"),
-                            rows.getString("note")));
+                            words.open(rows.getString("note"))));
                 }
             }
             return days;
@@ -151,7 +153,7 @@ public class CheckInRepository {
             List<AreaTime> times = new ArrayList<>();
             try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
-                    times.add(new AreaTime(rows.getString("area"), rows.getInt("minutes")));
+                    times.add(new AreaTime(words.open(rows.getString("area")), rows.getInt("minutes")));
                 }
             }
             return times;
