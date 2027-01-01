@@ -90,7 +90,7 @@ byId("words").addEventListener("submit", async (event) => {
   const saved = await sendJson("PUT", `/years/${year}`, body);
   message.textContent = saved ? "Saved." : "That didn’t save. Try again.";
   if (saved) {
-    byId("year-title").textContent = body.title ?? "Growth";
+    byId("year-title").textContent = body.title ?? "Bloom365";
     byId("principle").textContent = body.principle ?? "";
   }
 });

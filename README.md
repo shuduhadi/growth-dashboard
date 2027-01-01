@@ -1,4 +1,4 @@
-# Growth Dashboard
+# Bloom365
 
 A private growth tracker with a daily check-in that takes under two minutes.
 
