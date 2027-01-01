@@ -13,9 +13,11 @@ import javax.sql.DataSource;
 public class ReflectionRepository {
 
     private final DataSource dataSource;
+    private final int userId;
 
-    public ReflectionRepository(DataSource dataSource) {
+    public ReflectionRepository(DataSource dataSource, int userId) {
         this.dataSource = dataSource;
+        this.userId = userId;
     }
 
     // A month's answers and scores. Empty if nothing is written yet.
@@ -24,7 +26,7 @@ public class ReflectionRepository {
                 SELECT r.proud, r.challenged, r.learned, r.focus
                 FROM reflections r
                 JOIN years y ON y.id = r.year_id
-                WHERE y.year = ? AND r.month = ?
+                WHERE y.year = ? AND r.month = ? AND y.user_id = ?
                 """;
 
         Map<Integer, Integer> scores = new LinkedHashMap<>();
@@ -39,6 +41,7 @@ public class ReflectionRepository {
 
             statement.setInt(1, year);
             statement.setInt(2, month);
+            statement.setInt(3, userId);
             try (ResultSet row = statement.executeQuery()) {
                 if (!row.next()) {
                     return new Reflection(null, null, null, null, scores);
@@ -55,7 +58,7 @@ public class ReflectionRepository {
                 FROM scores s
                 JOIN pillars p ON p.id = s.pillar_id
                 JOIN years y ON y.id = p.year_id
-                WHERE y.year = ?
+                WHERE y.year = ? AND y.user_id = ?
                 ORDER BY s.month, p.position
                 """;
 
@@ -63,6 +66,7 @@ public class ReflectionRepository {
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setInt(1, year);
+            statement.setInt(2, userId);
             List<Score> scores = new ArrayList<>();
             try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
@@ -76,7 +80,7 @@ public class ReflectionRepository {
     public void save(int year, int month, Reflection reflection) throws SQLException {
         String answers = """
                 INSERT INTO reflections (year_id, month, proud, challenged, learned, focus)
-                SELECT id, ?, ?, ?, ?, ? FROM years WHERE year = ?
+                SELECT id, ?, ?, ?, ?, ? FROM years WHERE year = ? AND user_id = ?
                 ON CONFLICT (year_id, month) DO UPDATE SET
                     proud      = EXCLUDED.proud,
                     challenged = EXCLUDED.challenged,
@@ -84,7 +88,8 @@ public class ReflectionRepository {
                     focus      = EXCLUDED.focus
                 """;
         String score = """
-                INSERT INTO scores (pillar_id, month, score) VALUES (?, ?, ?)
+                INSERT INTO scores (pillar_id, month, score)
+                SELECT p.id, ?, ? FROM pillars p JOIN years y ON y.id = p.year_id WHERE p.id = ? AND y.user_id = ?
                 ON CONFLICT (pillar_id, month) DO UPDATE SET score = EXCLUDED.score
                 """;
 
@@ -97,13 +102,15 @@ public class ReflectionRepository {
                 statement.setString(4, reflection.learned());
                 statement.setString(5, reflection.focus());
                 statement.setInt(6, year);
+                statement.setInt(7, userId);
                 statement.executeUpdate();
             }
             try (PreparedStatement statement = connection.prepareStatement(score)) {
                 for (Map.Entry<Integer, Integer> entry : reflection.scores().entrySet()) {
-                    statement.setInt(1, entry.getKey());
-                    statement.setInt(2, month);
-                    statement.setInt(3, entry.getValue());
+                    statement.setInt(1, month);
+                    statement.setInt(2, entry.getValue());
+                    statement.setInt(3, entry.getKey());
+                    statement.setInt(4, userId);
                     statement.executeUpdate();
                 }
             }

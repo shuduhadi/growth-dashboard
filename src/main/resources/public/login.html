@@ -10,29 +10,48 @@
     if (savedTheme) document.documentElement.dataset.theme = savedTheme;
     document.documentElement.dataset.colours = localStorage.getItem("colours") || "ember";
   </script>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="manifest" href="/app.webmanifest">
   <link rel="stylesheet" href="/colours.css">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body class="login">
-  <form method="post" action="/login" class="panel">
+  <section class="panel">
+    <i class="logo" aria-hidden="true"></i>
     <h1>Bloom365</h1>
-    <label class="label" for="password">Password</label>
-    <input type="password" id="password" name="password" autocomplete="current-password" required autofocus>
-    <button type="submit" id="save">Log in</button>
-    <a id="google" class="text-button google" href="/google/login" hidden>Sign in with Google</a>
+    <a id="google" class="button-link" href="/google/login" hidden>Sign in with Google</a>
     <p id="message" role="alert"></p>
-    <a class="text-link" href="/forgot.html">Forgot password?</a>
-  </form>
+    <details id="with-password">
+      <summary>Use a password</summary>
+      <form method="post" action="/login">
+        <label class="label" for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+        <button type="submit" id="save">Log in</button>
+        <a class="text-link" href="/forgot.html">Forgot password?</a>
+      </form>
+    </details>
+    <a class="text-link" href="/privacy.html">Your privacy</a>
+  </section>
   <script>
     const messages = {
       wrong: "That’s not the password.",
       locked: "Too many tries. Wait a minute, then try again.",
       google: "Google sign-in didn’t finish. Try again.",
-      account: "That Google account isn’t allowed in here.",
+      account: "That Google account hasn’t joined yet. Open your invite link to join.",
+      invite: "That invite link doesn’t work any more. Ask for a new one.",
     };
-    const error = new URLSearchParams(location.search).get("error");
-    document.getElementById("message").textContent = messages[error] ?? "";
-    fetch("/google/status").then((r) => r.json()).then((s) => { document.getElementById("google").hidden = !s.enabled; });
+    const params = new URLSearchParams(location.search);
+    const error = params.get("error");
+    document.getElementById("message").textContent = params.has("gone")
+      ? "Your account and everything in it is deleted."
+      : messages[error] ?? "";
+    const withPassword = document.getElementById("with-password");
+    withPassword.open = error === "wrong" || error === "locked";
+    fetch("/google/status").then((r) => r.json()).then((s) => {
+      document.getElementById("google").hidden = !s.enabled;
+      if (!s.enabled) withPassword.open = true;
+    });
   </script>
 </body>
 </html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invite people</title>
+  <script>
+    // Runs before the page is drawn, so the wrong colours never flash
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+    document.documentElement.dataset.colours = localStorage.getItem("colours") || "ember";
+  </script>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="stylesheet" href="/colours.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav></nav>
+
+  <main>
+    <header>
+      <div>
+        <h1>Invite people</h1>
+        <p id="summary">Each person gets their own private space. The app never shows you what they write, or shows them yours.</p>
+      </div>
+    </header>
+
+    <div class="stack">
+      <section class="panel">
+        <h2>Invite link</h2>
+        <p id="link-hint" class="hint"></p>
+        <p id="link" class="copyable" hidden></p>
+        <div class="row">
+          <button type="button" id="copy" class="text-button" hidden>Copy link</button>
+          <button type="button" id="new-link" class="text-button">Make a link</button>
+          <button type="button" id="close-link" class="text-button" hidden>Turn off</button>
+        </div>
+        <p id="link-message" role="status"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Who has joined</h2>
+        <p id="count" class="hint"></p>
+        <ul id="people" class="people"></ul>
+        <p id="people-message" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <script src="/common.js"></script>
+  <script src="/people.js"></script>
+</body>
+</html>

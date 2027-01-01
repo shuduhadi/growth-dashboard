@@ -4,16 +4,23 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import javax.sql.DataSource;
 
 public class GoalRepository {
 
-    private final DataSource dataSource;
+    // Goals belong to a pillar, and the pillar's year belongs to a person
+    private static final String MY_PILLARS =
+            "SELECT p.id FROM pillars p JOIN years y ON y.id = p.year_id WHERE y.user_id = ?";
 
-    public GoalRepository(DataSource dataSource) {
+    private final DataSource dataSource;
+    private final int userId;
+
+    public GoalRepository(DataSource dataSource, int userId) {
         this.dataSource = dataSource;
+        this.userId = userId;
     }
 
     // Every goal in a year's plan, except the ones you let go
@@ -33,7 +40,7 @@ public class GoalRepository {
                 JOIN pillars p ON p.id = g.pillar_id
                 JOIN areas a ON a.id = p.area_id
                 JOIN years y ON y.id = p.year_id
-                WHERE y.year = ? AND g.dropped = ?
+                WHERE y.year = ? AND g.dropped = ? AND y.user_id = ?
                 ORDER BY g.month, g.id
                 """;
 
@@ -42,6 +49,7 @@ public class GoalRepository {
 
             statement.setInt(1, year);
             statement.setBoolean(2, letGo);
+            statement.setInt(3, userId);
 
             List<Goal> goals = new ArrayList<>();
             try (ResultSet rows = statement.executeQuery()) {
@@ -63,14 +71,19 @@ public class GoalRepository {
 
     // Adds a goal and returns its new id
     public int add(GoalInput goal) throws SQLException {
-        String sql = "INSERT INTO goals (pillar_id, month, title) VALUES (?, ?, ?) RETURNING id";
+        String sql = """
+                INSERT INTO goals (pillar_id, month, title)
+                SELECT id, ?, ? FROM pillars WHERE id = ? AND year_id IN (SELECT id FROM years WHERE user_id = ?)
+                RETURNING id
+                """;
 
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            statement.setInt(1, goal.pillarId());
-            statement.setObject(2, goal.month());
-            statement.setString(3, goal.title().strip());
+            statement.setObject(1, goal.month(), Types.INTEGER);
+            statement.setString(2, goal.title().strip());
+            statement.setInt(3, goal.pillarId());
+            statement.setInt(4, userId);
 
             try (ResultSet row = statement.executeQuery()) {
                 row.next();
@@ -83,8 +96,9 @@ public class GoalRepository {
     public boolean carry(int id, Carry to) throws SQLException {
         String copy = """
                 INSERT INTO goals (pillar_id, month, title)
-                SELECT ?, ?, title FROM goals WHERE id = ? AND NOT carried
-                """;
+                SELECT ?, ?, title FROM goals WHERE id = ? AND NOT carried AND pillar_id IN (%1$s)
+                  AND ? IN (%1$s)
+                """.formatted(MY_PILLARS);
 
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
@@ -92,6 +106,9 @@ public class GoalRepository {
                 statement.setInt(1, to.pillarId());
                 statement.setObject(2, to.month());
                 statement.setInt(3, id);
+                statement.setInt(4, userId);
+                statement.setInt(5, to.pillarId());
+                statement.setInt(6, userId);
                 if (statement.executeUpdate() == 0) {
                     return false;
                 }
@@ -115,8 +132,8 @@ public class GoalRepository {
                     title     = ?,
                     done_on   = CASE WHEN ? THEN COALESCE(done_on, CURRENT_DATE) END,
                     dropped   = ?
-                WHERE id = ?
-                """;
+                WHERE id = ? AND pillar_id IN (%1$s) AND ? IN (%1$s)
+                """.formatted(MY_PILLARS);
 
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -127,6 +144,9 @@ public class GoalRepository {
             statement.setBoolean(4, goal.done());
             statement.setBoolean(5, goal.dropped());
             statement.setInt(6, id);
+            statement.setInt(7, userId);
+            statement.setInt(8, goal.pillarId());
+            statement.setInt(9, userId);
             return statement.executeUpdate() == 1;
         }
     }

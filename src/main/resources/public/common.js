@@ -126,7 +126,7 @@ const MENU = [
   ["Today", [["/", "Overview"], ["/planner.html", "Planner"], ["/habits.html", "Habits"], ["/journal.html", "Journal"]]],
   ["Life", [["/faith.html", "Faith"], ["/career.html", "Career"], ["/finances.html", "Finances"], ["/wellbeing.html", "Wellbeing"]]],
   ["Review", [["/goals.html", "Goals"], ["/reflect.html", "Monthly"], ["/reviews.html", "Reviews"], ["/progress.html", "Progress"]]],
-  ["Setup", [["/setup.html", "Year setup"], ["/account.html", "Password"]]],
+  ["Setup", [["/setup.html", "Year setup"], ["/me.html", "Account"], ["/people.html", "Invite people"]]],
 ];
 
 function navButton(text) {
@@ -155,6 +155,7 @@ function buildMenu() {
     for (const [path, label] of pages) {
       const link = element("a", label);
       link.href = path + location.search;
+      if (path === "/people.html") link.hidden = true; // shown once we know who this is
       if (path === here) link.setAttribute("aria-current", "page");
       links.append(link);
     }
@@ -167,13 +168,26 @@ function buildMenu() {
   principle.id = "principle";
   const theme = navButton("");
   theme.id = "theme";
+  const themes = navButton("Themes");
+  themes.id = "themes";
+  themes.dataset.icon = "palette";
+  themes.setAttribute("aria-expanded", "false");
+  const colours = colourPicker();
+  colours.hidden = true;
+  themes.addEventListener("click", () => {
+    colours.hidden = !colours.hidden;
+    themes.setAttribute("aria-expanded", !colours.hidden);
+    if (!colours.hidden) colours.scrollIntoView({ block: "nearest" });
+  });
   const logout = element("form");
   logout.method = "post";
   logout.action = "/logout";
   const out = element("button", "Log out", "nav-button");
   out.dataset.icon = "leave";
   logout.append(out);
-  nav.replaceChildren(name, open, picker, links, principle, theme, logout);
+  const logo = element("i", undefined, "logo");
+  logo.setAttribute("aria-hidden", "true");
+  nav.replaceChildren(logo, name, open, picker, links, principle, theme, themes, colours, logout);
 }
 
 async function fillMenu() {
@@ -217,6 +231,12 @@ function useColours(name) {
   localStorage.setItem("colours", name);
 }
 
+function showChosenColours() {
+  for (const b of document.querySelectorAll(".colours button")) {
+    b.setAttribute("aria-pressed", b.querySelector("i").dataset.colours === root.dataset.colours);
+  }
+}
+
 // A row of buttons. Choosing one changes the page at once and saves it for your other devices.
 function colourPicker() {
   const group = element("fieldset", undefined, "colours");
@@ -230,7 +250,7 @@ function colourPicker() {
     button.setAttribute("aria-pressed", root.dataset.colours === name);
     button.addEventListener("click", () => {
       useColours(name);
-      for (const b of group.querySelectorAll("button")) b.setAttribute("aria-pressed", b === button);
+      showChosenColours();
       sendJson("PUT", "/profile/colours", { colours: name });
     });
     group.append(button);
@@ -243,9 +263,7 @@ async function loadColours() {
   const profile = await getJson("/profile", null);
   if (!profile || profile.colours === root.dataset.colours) return;
   useColours(profile.colours);
-  for (const b of document.querySelectorAll(".colours button")) {
-    b.setAttribute("aria-pressed", b.querySelector("i").dataset.colours === profile.colours);
-  }
+  showChosenColours();
 }
 
 // Before the first year exists there is nothing to fill in, so show only how to begin
@@ -314,6 +332,12 @@ async function showNextStep() {
   notice.append(link);
   document.querySelector("main").prepend(notice);
 }
+
+// Who is signed in, and whether they run the app
+const me = getJson("/me", {});
+me.then((person) => {
+  document.querySelector('nav a[href^="/people.html"]').hidden = !person.runsTheApp;
+});
 
 buildMenu();
 fillMenu();
