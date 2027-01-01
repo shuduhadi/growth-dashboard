@@ -96,7 +96,9 @@ class AppTest {
 
     @Test
     void savesYourColours() throws Exception {
-        assertEquals(200, send("GET", "/colours.css", null).statusCode()); // the login page needs it
+        for (String path : new String[] {"/colours.css", "/icon.svg", "/logo-dots.svg", "/logo-centre.svg", "/app.webmanifest"}) {
+            assertEquals(200, send("GET", path, null).statusCode(), path); // the login page needs these
+        }
         assertEquals(401, send("PUT", "/profile/colours", "{\"colours\": \"dusk\"}").statusCode());
         logIn(PASSWORD);
         assertTrue(send("GET", "/profile", null).body().contains("\"colours\":\"ember\""));

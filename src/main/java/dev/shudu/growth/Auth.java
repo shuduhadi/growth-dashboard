@@ -17,7 +17,8 @@ public class Auth {
     private static final Set<String> PUBLIC_PATHS =
             Set.of("/health", "/login", "/login.html",
                     "/recover", "/forgot.html",
-                    "/google/status", "/google/login", "/google/callback", "/join.html", "/privacy.html", "/password.js", "/style.css", "/colours.css", "/quicksand.woff2");
+                    "/google/status", "/google/login", "/google/callback", "/join.html", "/privacy.html", "/password.js", "/style.css", "/colours.css", "/quicksand.woff2",
+                    "/icon.svg", "/icon-180.png", "/icon-512.png", "/logo-dots.svg", "/logo-centre.svg", "/app.webmanifest");
     private static final int MAX_WRONG_GUESSES = 5;
     private static final Duration LOCK_TIME = Duration.ofMinutes(1);
     // How long after signing in with Google the old password isn't asked for

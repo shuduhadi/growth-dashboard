@@ -48,6 +48,12 @@ nav a { padding: 12px 14px; border-radius: 12px; color: var(--text); text-decora
 nav h3 { margin-top: 10px; padding: 14px 14px 4px; border-top: 1px solid var(--line); color: var(--done-text); font-size: 18px; font-weight: 700; line-height: 1.2; }
 nav h3:first-child { margin-top: 0; border-top: 0; }
 nav .links a { margin-left: 10px; padding: 11px 14px; }
+/* The logo takes its two colours from the theme */
+.logo { flex: none; display: block; width: 48px; height: 48px; margin: 0 14px 10px; background: var(--flower-done); mask: url("/logo-dots.svg") center / contain no-repeat; }
+.logo::before { content: ""; display: block; height: 100%; background: var(--flower); mask: url("/logo-centre.svg") center / contain no-repeat; }
+.login .logo { justify-self: center; width: 112px; height: 112px; margin: 4px 0 16px; }
+.login .logo + h1 { font-size: 42px; text-align: center; }
+.login .logo ~ p { text-align: center; }
 #menu { display: none; }
 #year-picker { min-height: 40px; margin: 0 0 8px; padding: 0 10px; border: 1px solid var(--border); border-radius: 12px; }
 option { background: var(--solid); color: var(--text); }
@@ -351,6 +357,7 @@ header .meter { max-width: 260px; }
   body { display: block; }
   nav { flex-flow: row wrap; padding: 18px 18px 6px; background: none; border: 0; }
   nav { align-items: center; gap: 8px; }
+  nav .logo { width: 30px; height: 30px; margin: 0; }
   nav strong { flex: 1; max-width: none; padding: 0; font-size: 20px; }
   nav p { display: none; }
   #theme { padding-top: 8px; border-top: 0; }

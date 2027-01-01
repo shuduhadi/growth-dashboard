@@ -10,11 +10,15 @@
     if (savedTheme) document.documentElement.dataset.theme = savedTheme;
     document.documentElement.dataset.colours = localStorage.getItem("colours") || "ember";
   </script>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="manifest" href="/app.webmanifest">
   <link rel="stylesheet" href="/colours.css">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body class="login">
   <section class="panel">
+    <i class="logo" aria-hidden="true"></i>
     <h1>Bloom365</h1>
     <a id="google" class="button-link" href="/google/login" hidden>Sign in with Google</a>
     <p id="message" role="alert"></p>

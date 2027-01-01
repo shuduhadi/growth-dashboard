@@ -185,7 +185,9 @@ function buildMenu() {
   const out = element("button", "Log out", "nav-button");
   out.dataset.icon = "leave";
   logout.append(out);
-  nav.replaceChildren(name, open, picker, links, principle, theme, themes, colours, logout);
+  const logo = element("i", undefined, "logo");
+  logo.setAttribute("aria-hidden", "true");
+  nav.replaceChildren(logo, name, open, picker, links, principle, theme, themes, colours, logout);
 }
 
 async function fillMenu() {
