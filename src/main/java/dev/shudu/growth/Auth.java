@@ -26,6 +26,7 @@ public class Auth {
     private static final int THIRTY_DAYS = 30 * 24 * 60 * 60; // in seconds
 
     private final DataSource dataSource;
+    private final Vault vault;
     private final LoginRepository logins; // only the person who runs the app has a password
     private final UserRepository users;
     private final String startingHash; // from .env, used until the password is changed in the app
@@ -34,7 +35,8 @@ public class Auth {
 
     private final Map<String, Guesses> guesses = new HashMap<>();
 
-    public Auth(DataSource dataSource, String startingHash) {
+    public Auth(DataSource dataSource, Vault vault, String startingHash) {
+        this.vault = vault;
         this.dataSource = dataSource;
         this.logins = new LoginRepository(dataSource);
         this.users = new UserRepository(dataSource);
@@ -48,7 +50,7 @@ public class Auth {
         }
         Integer person = ctx.sessionAttribute("person");
         if (person != null && stillCounts(ctx, person)) {
-            ctx.attribute("mine", new Mine(dataSource, person));
+            ctx.attribute("mine", new Mine(dataSource, person, vault.of(person)));
             return;
         }
         if (ctx.path().equals("/") || ctx.path().endsWith(".html")) {

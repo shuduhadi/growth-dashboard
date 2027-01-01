@@ -17,15 +17,15 @@ public record Mine(
         ProfileRepository profile,
         ReminderRepository reminder) {
 
-    Mine(DataSource dataSource, int userId) {
+    Mine(DataSource dataSource, int userId, Vault.Words words) {
         this(userId,
-                new YearRepository(dataSource, userId),
-                new PillarRepository(dataSource, userId),
-                new GoalRepository(dataSource, userId),
-                new CheckInRepository(dataSource, userId),
-                new ReflectionRepository(dataSource, userId),
-                new EntryRepository(dataSource, userId),
-                new ProfileRepository(dataSource, userId),
+                new YearRepository(dataSource, userId, words),
+                new PillarRepository(dataSource, userId, words),
+                new GoalRepository(dataSource, userId, words),
+                new CheckInRepository(dataSource, userId, words),
+                new ReflectionRepository(dataSource, userId, words),
+                new EntryRepository(dataSource, userId, words),
+                new ProfileRepository(dataSource, userId, words),
                 new ReminderRepository(dataSource, userId));
     }
 

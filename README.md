@@ -58,6 +58,7 @@ An **area**, like Career, stays the same every year. A **pillar** is what I call
 
 - Every route needs a login unless it's on a short public list, so new pages are locked by default
 - Each person's data is read and changed through repositories tied to their account, and tests try to reach someone else's data through every kind of route
+- What people type is encrypted (AES-256-GCM) before it reaches the database, and tied to their account. Dates, minutes, scores, ticks, reminder settings and email addresses are not. The key is `DATA_KEY` in `.env`, so whoever runs the server could still open it
 - The invite link is random, can be turned off, and lets in at most 50 people
 - The password is stored as a bcrypt hash, and five wrong guesses lock the login for a minute
 - Changing the password gives a one-time recovery code, and logs out other devices
@@ -84,13 +85,14 @@ You need Java 21+, Maven and PostgreSQL.
    mvn -q compile exec:java -Dexec.mainClass=dev.shudu.growth.HashPassword
    ```
 
-3. Create a `.env` file, with the line from step 2 at the end:
+3. Create a `.env` file, with the line from step 2. Make `DATA_KEY` once with `openssl rand -base64 32` and never change it, because nobody can read their entries without it:
 
    ```
    DB_URL=jdbc:postgresql://localhost:5432/growth_dashboard
    DB_USER=growth
    DB_PASSWORD='your-database-password'
    APP_PASSWORD_HASH='...'
+   DATA_KEY='...'
    ```
 
 4. Start it. The tables are created the first time:

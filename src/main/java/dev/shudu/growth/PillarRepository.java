@@ -13,10 +13,12 @@ public class PillarRepository {
 
     private final DataSource dataSource;
     private final int userId;
+    private final Vault.Words words;
 
-    public PillarRepository(DataSource dataSource, int userId) {
+    public PillarRepository(DataSource dataSource, int userId, Vault.Words words) {
         this.dataSource = dataSource;
         this.userId = userId;
+        this.words = words;
     }
 
     public boolean exists(int id) throws SQLException {
@@ -38,39 +40,51 @@ public class PillarRepository {
         if (nameTaken(year, name, 0)) {
             return false;
         }
-        String area = """
-                INSERT INTO areas (user_id, name)
-                SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM areas WHERE user_id = ? AND lower(name) = lower(?))
-                """;
-        String pillar = """
+        String sql = """
                 INSERT INTO pillars (year_id, area_id, name, position, label)
-                SELECT y.id, a.id, ?, COALESCE((SELECT max(position) FROM pillars WHERE year_id = y.id), 0) + 1, ?
+                SELECT y.id, ?, ?, COALESCE((SELECT max(position) FROM pillars WHERE year_id = y.id), 0) + 1, ?
                 FROM years y
-                JOIN areas a ON a.user_id = y.user_id
-                WHERE y.year = ? AND lower(a.name) = lower(?) AND y.user_id = ?
-                ORDER BY a.id LIMIT 1
+                WHERE y.year = ? AND y.user_id = ?
                 ON CONFLICT (year_id, area_id) DO UPDATE SET removed = FALSE, label = EXCLUDED.label
                 """;
 
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
-            try (PreparedStatement statement = connection.prepareStatement(area)) {
-                statement.setInt(1, userId);
-                statement.setString(2, name);
-                statement.setInt(3, userId);
-                statement.setString(4, name);
-                statement.executeUpdate();
-            }
-            try (PreparedStatement statement = connection.prepareStatement(pillar)) {
-                statement.setString(1, name);
-                statement.setString(2, name);
-                statement.setInt(3, year);
-                statement.setString(4, name);
+            int area = areaNamed(connection, name);
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setInt(1, area);
+                statement.setString(2, words.lock(name));
+                statement.setString(3, words.lock(name));
+                statement.setInt(4, year);
                 statement.setInt(5, userId);
                 statement.executeUpdate();
             }
             connection.commit();
             return true;
+        }
+    }
+
+    // The area with this name from any year, or a new one. The names are locked, so they are compared here.
+    private int areaNamed(Connection connection, String name) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT id, name FROM areas WHERE user_id = ? ORDER BY id")) {
+            statement.setInt(1, userId);
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    if (words.open(rows.getString("name")).equalsIgnoreCase(name)) {
+                        return rows.getInt("id");
+                    }
+                }
+            }
+        }
+        try (PreparedStatement statement = connection.prepareStatement(
+                "INSERT INTO areas (user_id, name) VALUES (?, ?) RETURNING id")) {
+            statement.setInt(1, userId);
+            statement.setString(2, words.lock(name));
+            try (ResultSet row = statement.executeQuery()) {
+                row.next();
+                return row.getInt("id");
+            }
         }
     }
 
@@ -100,7 +114,7 @@ public class PillarRepository {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            statement.setString(1, name);
+            statement.setString(1, words.lock(name));
             statement.setInt(2, id);
             statement.setInt(3, userId);
             statement.executeUpdate();
@@ -159,8 +173,8 @@ public class PillarRepository {
                 while (rows.next()) {
                     pillars.add(new Pillar(
                             rows.getInt("id"),
-                            rows.getString("area"),
-                            rows.getString("name"),
+                            words.open(rows.getString("area")),
+                            words.open(rows.getString("name")),
                             rows.getInt("position")));
                 }
             }

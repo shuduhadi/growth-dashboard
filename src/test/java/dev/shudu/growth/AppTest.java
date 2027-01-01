@@ -26,6 +26,7 @@ import org.postgresql.ds.PGSimpleDataSource;
 class AppTest {
 
     private static final String PASSWORD = "a-test-password";
+    private static final Vault VAULT = new Vault("dGVzdC1vbmx5LXRlc3Qtb25seS10ZXN0LW9ubHktMTI=");
 
     private Javalin app;
     private HttpClient client;
@@ -53,7 +54,7 @@ class AppTest {
             statement.execute("INSERT INTO pillars (year_id, area_id, name, position) VALUES (1, 1, 'Quiet time', 1)");
         }
 
-        app = App.create(dataSource, BCrypt.hashpw(PASSWORD, BCrypt.gensalt(4))).start("localhost", 0);
+        app = App.create(dataSource, VAULT, BCrypt.hashpw(PASSWORD, BCrypt.gensalt(4))).start("localhost", 0);
         client = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
     }
 
@@ -353,7 +354,7 @@ class AppTest {
                              "nonce":"%s","sub":"1","email":"%s","email_verified":true}""".formatted(nonce[0], email[0]);
                     return "x." + Base64.getUrlEncoder().encodeToString(claims.getBytes()) + ".x";
                 });
-        app = App.create(dataSource, BCrypt.hashpw(PASSWORD, BCrypt.gensalt(4)), google, false).start("localhost", 0);
+        app = App.create(dataSource, VAULT, BCrypt.hashpw(PASSWORD, BCrypt.gensalt(4)), google, false).start("localhost", 0);
 
         assertEquals("/login.html?error=google", location(send("GET", "/google/callback?code=a&state=b", null)));
         for (String who : new String[] {"someone.else@example.com", "me@example.com"}) {

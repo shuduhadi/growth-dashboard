@@ -22,10 +22,12 @@ public class EntryRepository {
 
     private final DataSource dataSource;
     private final int userId;
+    private final Vault.Words words;
 
-    public EntryRepository(DataSource dataSource, int userId) {
+    public EntryRepository(DataSource dataSource, int userId, Vault.Words words) {
         this.dataSource = dataSource;
         this.userId = userId;
+        this.words = words;
     }
 
     public List<Entry> find(int year, String kind) throws SQLException {
@@ -46,7 +48,7 @@ public class EntryRepository {
             List<Entry> entries = new ArrayList<>();
             try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
-                    entries.add(new Entry(rows.getInt("id"), parse(rows.getString("data"))));
+                    entries.add(new Entry(rows.getInt("id"), parse(words.open(rows.getString("data")))));
                 }
             }
             return entries;
@@ -57,7 +59,7 @@ public class EntryRepository {
     public Optional<Integer> add(int year, String kind, Map<String, Object> data) throws SQLException {
         String sql = """
                 INSERT INTO entries (year_id, kind, data, position)
-                SELECT y.id, ?, ?::jsonb,
+                SELECT y.id, ?, ?,
                        COALESCE((SELECT max(position) FROM entries WHERE year_id = y.id AND kind = ?), 0) + 1
                 FROM years y
                 WHERE y.year = ? AND y.user_id = ?
@@ -68,7 +70,7 @@ public class EntryRepository {
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setString(1, kind);
-            statement.setString(2, write(data));
+            statement.setString(2, words.lock(write(data)));
             statement.setString(3, kind);
             statement.setInt(4, year);
             statement.setInt(5, userId);
@@ -94,9 +96,9 @@ public class EntryRepository {
     public void update(int id, Map<String, Object> data) throws SQLException {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(
-                     "UPDATE entries SET data = ?::jsonb WHERE id = ?" + MINE)) {
+                     "UPDATE entries SET data = ? WHERE id = ?" + MINE)) {
 
-            statement.setString(1, write(data));
+            statement.setString(1, words.lock(write(data)));
             statement.setInt(2, id);
             statement.setInt(3, userId);
             statement.executeUpdate();
@@ -141,7 +143,7 @@ public class EntryRepository {
         }
     }
 
-    private static String write(Map<String, Object> data) {
+    static String write(Map<String, Object> data) {
         try {
             return JSON.writeValueAsString(data);
         } catch (JsonProcessingException e) {
