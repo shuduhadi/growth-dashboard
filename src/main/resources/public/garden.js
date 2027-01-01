@@ -46,7 +46,7 @@ async function showGarden() {
       continue;
     }
     const grown = flower(x, y);
-    grown.classList.toggle("with", days[i].devotional);
+    grown.classList.toggle("with", showsFaith() && days[i].devotional);
     grown.classList.toggle("new", isNew && i === flowers - 1);
     picture.append(grown);
   }

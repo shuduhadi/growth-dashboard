@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import javax.sql.DataSource;
 
 public class ProfileRepository {
@@ -21,27 +22,30 @@ public class ProfileRepository {
     public Profile find() throws SQLException {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(
-                     "SELECT name, birthday, colours FROM profile WHERE user_id = ?")) {
+                     "SELECT name, birthday, colours, faith FROM profile WHERE user_id = ?")) {
             statement.setInt(1, userId);
             try (ResultSet rows = statement.executeQuery()) {
                 return rows.next()
-                        ? new Profile(words.open(rows.getString("name")), words.open(rows.getString("birthday")), rows.getString("colours"))
-                        : new Profile("", null, "ember");
+                        ? new Profile(words.open(rows.getString("name")), words.open(rows.getString("birthday")),
+                                rows.getString("colours"), rows.getBoolean("faith"))
+                        : new Profile("", null, "ember", true);
             }
         }
     }
 
-    // Saves the name and birthday. The colours have their own button.
+    // Saves the name, birthday and faith choice. The colours have their own button.
     public void save(Profile profile) throws SQLException {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement("""
-                     INSERT INTO profile (user_id, name, birthday) VALUES (?, ?, ?)
+                     INSERT INTO profile (user_id, name, birthday, faith) VALUES (?, ?, ?, COALESCE(?, TRUE))
                      ON CONFLICT (user_id) DO UPDATE
-                     SET name = EXCLUDED.name, birthday = EXCLUDED.birthday
+                     SET name = EXCLUDED.name, birthday = EXCLUDED.birthday, faith = COALESCE(?, profile.faith)
                      """)) {
             statement.setInt(1, userId);
             statement.setString(2, words.lock(profile.name()));
             statement.setString(3, words.lock(profile.birthday()));
+            statement.setObject(4, profile.faith(), Types.BOOLEAN);
+            statement.setObject(5, profile.faith(), Types.BOOLEAN);
             statement.executeUpdate();
         }
     }

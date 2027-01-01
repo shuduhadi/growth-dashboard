@@ -32,6 +32,11 @@
         <h2>About you</h2>
         <label>Your name <input id="your-name" maxlength="40" required autocomplete="given-name"></label>
         <label>Your birthday (optional) <input type="date" id="birthday" min="1900-01-01"></label>
+        <fieldset>
+          <legend>Faith (optional)</legend>
+          <label><input type="checkbox" id="faith"> Show devotionals and the Faith page</label>
+          <p class="hint">Turning this off only hides them. Nothing is deleted.</p>
+        </fieldset>
         <button type="submit" class="text-button">Save</button>
         <p id="about-message" role="status"></p>
       </form>

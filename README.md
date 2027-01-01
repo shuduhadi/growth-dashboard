@@ -14,7 +14,7 @@ I'm also using it to practise building a secure Java backend from scratch, inclu
 
 ## What it does
 
-- **Daily check-in:** devotional, area, time spent and an optional note
+- **Daily check-in:** devotional (optional), area, time spent and an optional note
 - **Time chart:** minutes per area for the month, the year or all years
 - **Calendar:** see each day, and fill in one you missed
 - **Goals:** for a month or the whole year, and the app asks what to do with unfinished ones
@@ -24,7 +24,7 @@ I'm also using it to practise building a secure Java backend from scratch, inclu
 - **Planner:** a focus for each weekday, three priorities a week, daily tasks and important dates
 - **Habits:** your own, with how many times a week, and one tap to tick
 - **Journal:** dated entries with an area, and search
-- **Faith:** a reading plan by quarter, passages studied, prayers and church notes
+- **Faith:** a reading plan by quarter, passages studied, prayers and church notes. Each person can turn this and the devotional off
 - **Career:** job applications with follow-up dates, skills, certifications, projects and interview notes
 - **Finances:** income and expenses by category, budget against actual, savings goals and debts, in rand
 - **Wellbeing:** mood, energy, sleep, movement, and what triggered or helped you

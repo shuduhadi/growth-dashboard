@@ -26,7 +26,7 @@ public class SetupRoutes {
                             "give a name of 40 characters or fewer")
                     .check(p -> p.birthday() == null || pastDate(p.birthday()), "that birthday isn't a past date")
                     .get();
-            Mine.of(ctx).profile().save(new Profile(profile.name().strip(), profile.birthday(), null));
+            Mine.of(ctx).profile().save(new Profile(profile.name().strip(), profile.birthday(), null, profile.faith()));
             ctx.status(204);
         });
 

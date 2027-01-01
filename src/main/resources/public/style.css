@@ -426,6 +426,10 @@ header .meter { max-width: 260px; }
 .garden-count { margin-top: 4px; color: var(--muted); }
 .panels #save { margin-top: 24px; } /* stays close to the form, however tall the page is */
 .streak-now { color: var(--grow); margin-top: 20px; font-size: 26px; font-weight: 700; line-height: 1.2; }
+/* Hidden for people who turned the faith parts off */
+[data-faith="off"] .faith { display: none; }
+[data-faith="off"] .switch + .label { margin-top: 18px; }
+
 .garden-key { flex-wrap: wrap; margin-top: 20px; }
 .garden-key span { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .garden-key i { flex: none; border-radius: 50%; background: var(--flower); }
