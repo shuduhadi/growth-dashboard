@@ -53,7 +53,7 @@ nav .links a { margin-left: 10px; padding: 11px 14px; }
 option { background: var(--solid); color: var(--text); }
 nav a[aria-current] { background: var(--current); }
 nav .nav-button:first-of-type { margin-top: auto; }
-nav p { margin-top: auto; padding: 0 14px; color: var(--muted); }
+nav p { margin: 10px 0 4px; padding: 16px 14px 0; border-top: 1px solid var(--line); color: var(--muted); }
 
 .nav-button { min-height: 44px; text-align: left; padding: 8px 14px; color: var(--muted); }
 .nav-button:hover { color: var(--text); }
