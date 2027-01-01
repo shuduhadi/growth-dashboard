@@ -173,7 +173,7 @@ function buildMenu() {
   const out = element("button", "Log out", "nav-button");
   out.dataset.icon = "leave";
   logout.append(out);
-  nav.replaceChildren(name, open, picker, links, principle, theme, logout);
+  nav.replaceChildren(name, open, picker, links, principle, theme, colourPicker(true), logout);
 }
 
 async function fillMenu() {
@@ -217,20 +217,35 @@ function useColours(name) {
   localStorage.setItem("colours", name);
 }
 
+function showChosenColours() {
+  for (const b of document.querySelectorAll(".colours button")) {
+    b.setAttribute("aria-pressed", b.querySelector("i").dataset.colours === root.dataset.colours);
+  }
+}
+
 // A row of buttons. Choosing one changes the page at once and saves it for your other devices.
-function colourPicker() {
+// The small one in the menu shows only the colours, and the name when you point at them.
+function colourPicker(small = false) {
   const group = element("fieldset", undefined, "colours");
-  group.append(element("legend", "Your colours"));
+  if (small) group.setAttribute("aria-label", "Your colours");
+  else group.append(element("legend", "Your colours"));
   for (const name of COLOURS) {
     const button = element("button");
     button.type = "button";
     const swatch = element("i");
     swatch.dataset.colours = name;
-    button.append(swatch, element("span", name[0].toUpperCase() + name.slice(1)));
+    const title = name[0].toUpperCase() + name.slice(1);
+    button.append(swatch);
+    if (small) {
+      button.title = title;
+      button.setAttribute("aria-label", title);
+    } else {
+      button.append(element("span", title));
+    }
     button.setAttribute("aria-pressed", root.dataset.colours === name);
     button.addEventListener("click", () => {
       useColours(name);
-      for (const b of group.querySelectorAll("button")) b.setAttribute("aria-pressed", b === button);
+      showChosenColours();
       sendJson("PUT", "/profile/colours", { colours: name });
     });
     group.append(button);
@@ -243,9 +258,7 @@ async function loadColours() {
   const profile = await getJson("/profile", null);
   if (!profile || profile.colours === root.dataset.colours) return;
   useColours(profile.colours);
-  for (const b of document.querySelectorAll(".colours button")) {
-    b.setAttribute("aria-pressed", b.querySelector("i").dataset.colours === profile.colours);
-  }
+  showChosenColours();
 }
 
 // Before the first year exists there is nothing to fill in, so show only how to begin
