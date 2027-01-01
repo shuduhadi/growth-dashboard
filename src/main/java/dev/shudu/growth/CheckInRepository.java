@@ -13,17 +13,19 @@ import javax.sql.DataSource;
 public class CheckInRepository {
 
     private final DataSource dataSource;
+    private final int userId;
 
-    public CheckInRepository(DataSource dataSource) {
+    public CheckInRepository(DataSource dataSource, int userId) {
         this.dataSource = dataSource;
+        this.userId = userId;
     }
 
     // Saves a day, or updates it if it's already there
     public void save(LocalDate date, CheckIn checkIn) throws SQLException {
         String sql = """
-                INSERT INTO check_ins (check_date, devotional, pillar_id, minutes, note)
-                VALUES (?, ?, ?, ?, ?)
-                ON CONFLICT (check_date) DO UPDATE SET
+                INSERT INTO check_ins (check_date, devotional, pillar_id, minutes, note, user_id)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT (user_id, check_date) DO UPDATE SET
                     devotional = EXCLUDED.devotional,
                     pillar_id  = EXCLUDED.pillar_id,
                     minutes    = EXCLUDED.minutes,
@@ -38,6 +40,7 @@ public class CheckInRepository {
             statement.setObject(3, checkIn.pillarId());
             statement.setInt(4, checkIn.minutes());
             statement.setString(5, checkIn.note());
+            statement.setInt(6, userId);
             statement.executeUpdate();
         }
     }
@@ -47,13 +50,14 @@ public class CheckInRepository {
         String sql = """
                 SELECT devotional, pillar_id, minutes, note
                 FROM check_ins
-                WHERE check_date = ?
+                WHERE check_date = ? AND user_id = ?
                 """;
 
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setObject(1, date);
+            statement.setInt(2, userId);
 
             try (ResultSet row = statement.executeQuery()) {
                 if (!row.next()) {
@@ -73,7 +77,7 @@ public class CheckInRepository {
         String sql = """
                 SELECT check_date, devotional, minutes, note
                 FROM check_ins
-                WHERE check_date BETWEEN ? AND ?
+                WHERE check_date BETWEEN ? AND ? AND user_id = ?
                 ORDER BY check_date
                 """;
 
@@ -82,6 +86,7 @@ public class CheckInRepository {
 
             statement.setObject(1, from);
             statement.setObject(2, to);
+            statement.setInt(3, userId);
 
             List<DayCheckIn> days = new ArrayList<>();
             try (ResultSet rows = statement.executeQuery()) {
@@ -100,9 +105,10 @@ public class CheckInRepository {
     public Streak streak(LocalDate today) throws SQLException {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(
-                     "SELECT check_date FROM check_ins WHERE check_date <= ? ORDER BY check_date")) {
+                     "SELECT check_date FROM check_ins WHERE check_date <= ? AND user_id = ? ORDER BY check_date")) {
 
             statement.setObject(1, today);
+            statement.setInt(2, userId);
 
             List<LocalDate> dates = new ArrayList<>();
             try (ResultSet rows = statement.executeQuery()) {
@@ -122,10 +128,12 @@ public class CheckInRepository {
                 FROM areas a
                 LEFT JOIN (SELECT p2.area_id, p2.label, p2.position, p2.removed
                            FROM pillars p2 JOIN years y ON y.id = p2.year_id
-                           WHERE y.year = ?) cur ON cur.area_id = a.id
+                           WHERE y.year = ? AND y.user_id = ?) cur ON cur.area_id = a.id
                 LEFT JOIN pillars p ON p.area_id = a.id
                 LEFT JOIN check_ins c ON c.pillar_id = p.id
                                      AND c.check_date BETWEEN ? AND ?
+                                     AND c.user_id = a.user_id
+                WHERE a.user_id = ?
                 GROUP BY a.id, a.name, cur.area_id, cur.label, cur.position, cur.removed
                 HAVING (cur.area_id IS NOT NULL AND NOT cur.removed) OR COALESCE(SUM(c.minutes), 0) > 0
                 ORDER BY cur.position, a.id
@@ -135,8 +143,10 @@ public class CheckInRepository {
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setInt(1, to.getYear());
-            statement.setObject(2, from);
-            statement.setObject(3, to);
+            statement.setInt(2, userId);
+            statement.setObject(3, from);
+            statement.setObject(4, to);
+            statement.setInt(5, userId);
 
             List<AreaTime> times = new ArrayList<>();
             try (ResultSet rows = statement.executeQuery()) {

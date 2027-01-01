@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account</title>
+  <script>
+    // Runs before the page is drawn, so the wrong colours never flash
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+    document.documentElement.dataset.colours = localStorage.getItem("colours") || "ember";
+  </script>
+  <link rel="stylesheet" href="/colours.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav></nav>
+
+  <main>
+    <header>
+      <div>
+        <h1>Account</h1>
+        <p id="summary"></p>
+      </div>
+    </header>
+
+    <div class="stack">
+      <form id="reminder" class="panel fields">
+        <h2>Daily reminder</h2>
+        <p class="hint">A short note on your phone if you haven’t checked in yet. It never says anything about you or your plan.</p>
+        <label>Time <input type="time" id="at" value="20:00" required></label>
+        <div class="row">
+          <button type="submit" id="reminder-save" class="text-button">Turn on</button>
+          <button type="button" id="reminder-off" class="text-button" hidden>Turn off</button>
+        </div>
+        <p id="reminder-message" role="status"></p>
+        <div id="reminder-steps" hidden>
+          <p>To get it on your phone, once:</p>
+          <ol class="steps">
+            <li>Install the free app called <strong>ntfy</strong>.</li>
+            <li>In it, tap + and paste this topic:</li>
+          </ol>
+          <p id="topic" class="copyable"></p>
+          <p class="hint">Keep the topic to yourself. Anyone who has it can see the reminders.</p>
+        </div>
+      </form>
+
+      <section class="panel">
+        <h2>Your data</h2>
+        <p class="hint">Everything you have filled in, from every year, in one file. It is private, so don’t put it anywhere public.</p>
+        <a class="text-link" href="/export" download>Download everything</a><br>
+        <a class="text-link" href="/privacy.html">What Bloom365 keeps about you</a>
+      </section>
+
+      <section id="password-panel" class="panel" hidden>
+        <h2>Password</h2>
+        <p class="hint">You can sign in with Google or with your password.</p>
+        <a class="text-link" href="/account.html">Change password</a>
+      </section>
+
+      <form id="delete" class="panel fields" hidden>
+        <h2>Delete my account</h2>
+        <p class="hint">This deletes everything you have filled in. It can’t be undone, so download a copy first if you want one.</p>
+        <label>Type “delete” to confirm <input id="sure" required pattern="[Dd]elete" autocomplete="off" autocapitalize="off"></label>
+        <button type="submit" class="text-button">Delete my account</button>
+        <p id="delete-message" role="status"></p>
+      </form>
+    </div>
+  </main>
+  <script src="/common.js"></script>
+  <script src="/me.js"></script>
+</body>
+</html>

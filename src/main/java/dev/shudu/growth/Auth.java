@@ -7,7 +7,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import javax.sql.DataSource;
 import org.mindrot.jbcrypt.BCrypt;
 
 public class Auth {
@@ -15,22 +17,26 @@ public class Auth {
     private static final Set<String> PUBLIC_PATHS =
             Set.of("/health", "/login", "/login.html",
                     "/recover", "/forgot.html",
-                    "/google/status", "/google/login", "/google/callback", "/password.js", "/style.css", "/colours.css", "/quicksand.woff2");
+                    "/google/status", "/google/login", "/google/callback", "/join.html", "/privacy.html", "/password.js", "/style.css", "/colours.css", "/quicksand.woff2");
     private static final int MAX_WRONG_GUESSES = 5;
     private static final Duration LOCK_TIME = Duration.ofMinutes(1);
     // How long after signing in with Google the old password isn't asked for
     private static final Duration FRESH = Duration.ofMinutes(10);
     private static final int THIRTY_DAYS = 30 * 24 * 60 * 60; // in seconds
 
-    private final LoginRepository logins;
+    private final DataSource dataSource;
+    private final LoginRepository logins; // only the person who runs the app has a password
+    private final UserRepository users;
     private final String startingHash; // from .env, used until the password is changed in the app
     // Wrong guesses are counted per visitor, so a stranger can't lock the owner out
     private record Guesses(int wrong, Instant lockedUntil) {}
 
     private final Map<String, Guesses> guesses = new HashMap<>();
 
-    public Auth(LoginRepository logins, String startingHash) {
-        this.logins = logins;
+    public Auth(DataSource dataSource, String startingHash) {
+        this.dataSource = dataSource;
+        this.logins = new LoginRepository(dataSource);
+        this.users = new UserRepository(dataSource);
         this.startingHash = startingHash;
     }
 
@@ -39,9 +45,9 @@ public class Auth {
         if (PUBLIC_PATHS.contains(ctx.path())) {
             return;
         }
-        // A login stops counting once the password changes, on every device
-        String loggedInWith = ctx.sessionAttribute("loggedIn");
-        if (loggedInWith != null && loggedInWith.equals(current().passwordHash())) {
+        Integer person = ctx.sessionAttribute("person");
+        if (person != null && stillCounts(ctx, person)) {
+            ctx.attribute("mine", new Mine(dataSource, person));
             return;
         }
         if (ctx.path().equals("/") || ctx.path().endsWith(".html")) {
@@ -52,6 +58,13 @@ public class Auth {
         throw new UnauthorizedResponse("Please log in");
     }
 
+    // A password login ends on every device once the password changes, and any login ends with the account
+    private boolean stillCounts(Context ctx, int person) throws SQLException {
+        return person == UserRepository.OWNER
+                ? current().passwordHash().equals(ctx.sessionAttribute("loggedIn"))
+                : users.find(person).isPresent();
+    }
+
     public void login(Context ctx) throws SQLException {
         String password = ctx.formParam("password");
         String hash = current().passwordHash();
@@ -59,16 +72,30 @@ public class Auth {
         if (isLocked(visitor(ctx))) {
             ctx.redirect("/login.html?error=locked");
         } else if (password != null && matches(password, hash, visitor(ctx))) {
-            remember(ctx, hash);
+            remember(ctx, UserRepository.OWNER, hash);
             ctx.redirect("/");
         } else {
             ctx.redirect("/login.html?error=wrong");
         }
     }
 
-    // For a person Google has already vouched for
+    // For someone Google has already vouched for, other than the person who runs the app.
+    // The first time, they need the code from the invite link. Returns false if they can't come in.
+    boolean signInGuest(Context ctx, String googleId, String email, String invite) throws SQLException {
+        Optional<UserRepository.Person> person = users.findByGoogle(googleId);
+        if (person.isEmpty()) {
+            person = users.join(googleId, email, invite);
+        }
+        if (person.isEmpty()) {
+            return false;
+        }
+        remember(ctx, person.get().id(), null);
+        return true;
+    }
+
+    // For the person who runs the app, once Google has vouched for them
     void signIn(Context ctx) throws SQLException {
-        remember(ctx, current().passwordHash());
+        remember(ctx, UserRepository.OWNER, current().passwordHash());
         ctx.sessionAttribute("googleAt", Instant.now());
     }
 
@@ -89,6 +116,7 @@ public class Auth {
 
     // Needs a login and the current password. Answers with a new recovery code.
     public void changePassword(Context ctx) throws SQLException {
+        AccountRoutes.ownerOnly(ctx);
         String current = ctx.formParam("current");
         String password = ctx.formParam("password");
 
@@ -133,7 +161,7 @@ public class Auth {
         String code = Passwords.newRecoveryCode();
         String hash = Passwords.hash(password);
         logins.save(new LoginRepository.Login(hash, Passwords.hash(Passwords.tidy(code))));
-        remember(ctx, hash);
+        remember(ctx, UserRepository.OWNER, hash);
         ctx.json(Map.of("recoveryCode", code));
     }
 
@@ -141,10 +169,11 @@ public class Auth {
         return logins.find().orElseGet(() -> new LoginRepository.Login(startingHash, null));
     }
 
-    private static void remember(Context ctx, String hash) {
+    private static void remember(Context ctx, int person, String hash) {
         ctx.req().getSession(true);
         ctx.req().changeSessionId();
         ctx.req().getSession().setMaxInactiveInterval(THIRTY_DAYS);
+        ctx.sessionAttribute("person", person);
         ctx.sessionAttribute("loggedIn", hash);
         ctx.sessionAttribute("googleAt", null);
     }

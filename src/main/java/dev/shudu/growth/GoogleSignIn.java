@@ -17,7 +17,8 @@ import java.util.Base64;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-// "Sign in with Google", for one email address only. Off unless it is set up in .env.
+// "Sign in with Google". Off unless it is set up in .env.
+// One email address belongs to the person who runs the app. Anyone else needs an invite link the first time.
 public class GoogleSignIn {
 
     // Swaps the code Google sends back for an ID token. Tests use a pretend one.
@@ -29,13 +30,13 @@ public class GoogleSignIn {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final String clientId;
-    private final String allowedEmail;
+    private final String ownerEmail;
     private final String redirectUri;
     private final TokenExchange exchange;
 
-    GoogleSignIn(String clientId, String allowedEmail, String appUrl, TokenExchange exchange) {
+    GoogleSignIn(String clientId, String ownerEmail, String appUrl, TokenExchange exchange) {
         this.clientId = clientId;
-        this.allowedEmail = allowedEmail;
+        this.ownerEmail = ownerEmail;
         this.redirectUri = appUrl.replaceAll("/+$", "") + "/google/callback";
         this.exchange = exchange;
     }
@@ -59,10 +60,11 @@ public class GoogleSignIn {
         String state = random();
         String nonce = random();
         // Anyone can reach this page, so don't keep their session for long
-        if (ctx.sessionAttribute("loggedIn") == null) {
+        if (ctx.sessionAttribute("person") == null) {
             ctx.req().getSession().setMaxInactiveInterval(10 * 60);
         }
         ctx.sessionAttribute("googleReset", ctx.queryParam("reset") != null);
+        ctx.sessionAttribute("googleInvite", ctx.queryParam("invite"));
         ctx.sessionAttribute("googleState", state);
         ctx.sessionAttribute("googleNonce", nonce);
         ctx.redirect("https://accounts.google.com/o/oauth2/v2/auth?" + form(Map.of(
@@ -83,32 +85,45 @@ public class GoogleSignIn {
 
         if (state == null || code == null || !state.equals(ctx.queryParam("state"))) {
             ctx.redirect("/login.html?error=google");
-        } else if (!isAllowed(exchange.idToken(code, redirectUri), nonce)) {
-            ctx.redirect("/login.html?error=account");
-        } else {
+            return;
+        }
+        JsonNode who = claims(exchange.idToken(code, redirectUri), nonce);
+        String invite = ctx.sessionAttribute("googleInvite");
+        ctx.sessionAttribute("googleInvite", null);
+
+        if (who == null) {
+            ctx.redirect("/login.html?error=google");
+        } else if (who.path("email").asText().equalsIgnoreCase(ownerEmail)) {
             auth.signIn(ctx);
             ctx.redirect(Boolean.TRUE.equals(ctx.sessionAttribute("googleReset")) ? "/account.html" : "/");
+        } else if (auth.signInGuest(ctx, who.path("sub").asText(), who.path("email").asText(), invite)) {
+            ctx.redirect("/");
+        } else {
+            ctx.redirect("/login.html?error=" + (invite == null ? "account" : "invite"));
         }
     }
 
+    // What Google says about the person, or null if any of it doesn't add up.
     // The token comes straight from Google over HTTPS, in answer to our secret,
     // so its claims are checked here but not its signature
-    private boolean isAllowed(String idToken, String nonce) throws IOException {
+    private JsonNode claims(String idToken, String nonce) throws IOException {
         if (idToken == null) {
-            return false;
+            return null;
         }
         String[] parts = idToken.split("\\.");
         if (parts.length != 3) {
-            return false;
+            return null;
         }
         JsonNode claims = JSON.readTree(Base64.getUrlDecoder().decode(parts[1]));
         String issuer = claims.path("iss").asText();
-        return (issuer.equals("https://accounts.google.com") || issuer.equals("accounts.google.com"))
+        boolean fine = (issuer.equals("https://accounts.google.com") || issuer.equals("accounts.google.com"))
                 && claims.path("aud").asText().equals(clientId)
                 && claims.path("exp").asLong() > Instant.now().getEpochSecond()
                 && claims.path("nonce").asText().equals(nonce)
                 && claims.path("email_verified").asBoolean()
-                && claims.path("email").asText().equalsIgnoreCase(allowedEmail);
+                && !claims.path("email").asText().isBlank()
+                && !claims.path("sub").asText().isBlank();
+        return fine ? claims : null;
     }
 
     private static String askGoogle(String id, String secret, String code, String redirect)

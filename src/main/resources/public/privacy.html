@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your privacy</title>
+  <script>
+    // Runs before the page is drawn, so the wrong colours never flash
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+    document.documentElement.dataset.colours = localStorage.getItem("colours") || "ember";
+  </script>
+  <link rel="stylesheet" href="/colours.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="reading">
+  <main>
+    <h1>Your privacy</h1>
+    <p>Bloom365 is a small app run by one person, the one who sent you the invite. This is what it keeps and who can see it.</p>
+
+    <h2>What is kept</h2>
+    <ul>
+      <li>Your Google email address, and the number Google uses to recognise you, so you can sign in. Never your Google password.</li>
+      <li>What you fill in: your name, birthday, plans, goals, check-ins, journal, money, wellbeing and so on. All of it is optional except your name.</li>
+      <li>The reminder time, if you turn one on.</li>
+    </ul>
+
+    <h2>Who can see it</h2>
+    <ul>
+      <li>Other people who use Bloom365 can’t see anything of yours.</li>
+      <li>The person who runs the app sees your email address and the day you joined. The app has no page that shows them anything else.</li>
+      <li>They do look after the server and its backups, so they could technically open the database. Don’t write down anything you wouldn’t trust them with, like passwords or bank details.</li>
+      <li>Nothing is sold, and there are no adverts or trackers.</li>
+    </ul>
+
+    <h2>Where it goes</h2>
+    <ul>
+      <li>It is stored on a rented Oracle Cloud server.</li>
+      <li>A copy is made every night. It is locked before it is saved, and stored in a private place on GitHub.</li>
+      <li>Reminders go through a service called ntfy. They only say it is time to check in.</li>
+      <li>Your browser remembers that you are signed in, and your colours. That is all it stores.</li>
+    </ul>
+
+    <h2>What you can do</h2>
+    <ul>
+      <li>Download everything, or delete your account, on the Account page at any time.</li>
+      <li>Deleting removes it from the app straight away. Older locked backups still hold a copy until they are cleared. Ask the person who invited you if you want that done.</li>
+      <li>Ask them anything else about your data too. In South Africa, the Information Regulator can help if you are not happy with the answer.</li>
+    </ul>
+
+    <p><a class="text-link" href="/">Back to Bloom365</a></p>
+  </main>
+</body>
+</html>

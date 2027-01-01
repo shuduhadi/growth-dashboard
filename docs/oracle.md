@@ -97,7 +97,7 @@ Check your entries are there. Then keep the laptop copy off: `systemctl --user d
 
 ## 7. Sign in with Google
 
-1. At console.cloud.google.com, create a project and set up the OAuth consent screen (External). Add your own email as a test user.
+1. At console.cloud.google.com, create a project and set up the OAuth consent screen (External). Under Audience, press **Publish app**, so that people you invite can sign in too. The app only asks for an email address.
 2. Under Clients, create a **Web application** client. Authorised redirect URI: your web address followed by `/google/callback`.
 3. Add to `.env` on the server, then `systemctl --user restart growth.service`:
 
@@ -107,7 +107,7 @@ GOOGLE_CLIENT_SECRET=...
 GOOGLE_ALLOWED_EMAIL=you@gmail.com
 ```
 
-Only that email gets in. Your password still works too.
+That email opens your account. Your password still works too. Anyone else needs an invite link from **Invite people** in the menu.
 
 ## 8. Backups
 
