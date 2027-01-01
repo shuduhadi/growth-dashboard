@@ -9,11 +9,14 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 import javax.sql.DataSource;
 
 // Years and their areas
 public class SetupRoutes {
+
+    private static final Set<String> COLOURS = Set.of("ember", "dusk", "bloom", "ocean", "forest");
 
     public static void add(Javalin app, DataSource dataSource) {
         YearRepository years = new YearRepository(dataSource);
@@ -29,7 +32,15 @@ public class SetupRoutes {
                             "give a name of 40 characters or fewer")
                     .check(p -> p.birthday() == null || pastDate(p.birthday()), "that birthday isn't a past date")
                     .get();
-            profiles.save(new Profile(profile.name().strip(), profile.birthday()));
+            profiles.save(new Profile(profile.name().strip(), profile.birthday(), null));
+            ctx.status(204);
+        });
+
+        app.put("/profile/colours", ctx -> {
+            Profile profile = ctx.bodyValidator(Profile.class)
+                    .check(p -> p.colours() != null && COLOURS.contains(p.colours()), "pick one of " + COLOURS)
+                    .get();
+            profiles.saveColours(profile.colours());
             ctx.status(204);
         });
 
