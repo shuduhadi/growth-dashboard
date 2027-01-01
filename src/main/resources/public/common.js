@@ -168,13 +168,24 @@ function buildMenu() {
   principle.id = "principle";
   const theme = navButton("");
   theme.id = "theme";
+  const themes = navButton("Themes");
+  themes.id = "themes";
+  themes.dataset.icon = "palette";
+  themes.setAttribute("aria-expanded", "false");
+  const colours = colourPicker();
+  colours.hidden = true;
+  themes.addEventListener("click", () => {
+    colours.hidden = !colours.hidden;
+    themes.setAttribute("aria-expanded", !colours.hidden);
+    if (!colours.hidden) colours.scrollIntoView({ block: "nearest" });
+  });
   const logout = element("form");
   logout.method = "post";
   logout.action = "/logout";
   const out = element("button", "Log out", "nav-button");
   out.dataset.icon = "leave";
   logout.append(out);
-  nav.replaceChildren(name, open, picker, links, principle, theme, colourPicker(true), logout);
+  nav.replaceChildren(name, open, picker, links, principle, theme, themes, colours, logout);
 }
 
 async function fillMenu() {
@@ -225,24 +236,15 @@ function showChosenColours() {
 }
 
 // A row of buttons. Choosing one changes the page at once and saves it for your other devices.
-// The small one in the menu shows only the colours, and the name when you point at them.
-function colourPicker(small = false) {
+function colourPicker() {
   const group = element("fieldset", undefined, "colours");
-  if (small) group.setAttribute("aria-label", "Your colours");
-  else group.append(element("legend", "Your colours"));
+  group.append(element("legend", "Your colours"));
   for (const name of COLOURS) {
     const button = element("button");
     button.type = "button";
     const swatch = element("i");
     swatch.dataset.colours = name;
-    const title = name[0].toUpperCase() + name.slice(1);
-    button.append(swatch);
-    if (small) {
-      button.title = title;
-      button.setAttribute("aria-label", title);
-    } else {
-      button.append(element("span", title));
-    }
+    button.append(swatch, element("span", name[0].toUpperCase() + name.slice(1)));
     button.setAttribute("aria-pressed", root.dataset.colours === name);
     button.addEventListener("click", () => {
       useColours(name);
