@@ -316,6 +316,12 @@ class AppTest {
             assertEquals(mine ? "/" : "/login.html?error=account", end);
             assertEquals(mine ? 200 : 401, send("GET", "/years/2027", null).statusCode());
         }
+
+        // Having just used Google, the old password isn't needed
+        assertTrue(send("GET", "/password/status", null).body().contains("false"));
+        assertEquals(200, form("/password", "password=set-with-google-1").statusCode());
+        // but it is again after an ordinary login
+        assertEquals(400, form("/password", "password=set-with-google-2").statusCode());
     }
 
     @Test

@@ -51,6 +51,7 @@ public class App {
         app.before(auth::guard);
         app.post("/login", auth::login);
         app.post("/logout", auth::logout);
+        app.get("/password/status", auth::passwordStatus);
         app.post("/password", auth::changePassword);
         app.post("/recover", auth::recover);
         app.get("/google/status", ctx -> ctx.json(Map.of("enabled", google != null)));

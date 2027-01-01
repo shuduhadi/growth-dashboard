@@ -103,7 +103,7 @@ You need Java 21+, Maven and PostgreSQL.
 
 ## Password
 
-The password in `.env` is only the first one. Change it under **Password** in the menu, and write down the recovery code it shows. If you forget the password, use **Forgot password?** on the login page. If the code is lost too, run `./scripts/reset-password.sh` on the laptop.
+The password in `.env` is only the first one. Change it under **Password** in the menu, and write down the recovery code it shows. If you forget the password, use **Forgot password?** on the login page, with your recovery code or **Reset with Google**. If the code is lost too, run `./scripts/reset-password.sh` on the laptop.
 
 ## Daily reminder
 

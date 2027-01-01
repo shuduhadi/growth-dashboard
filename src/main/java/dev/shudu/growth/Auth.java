@@ -18,6 +18,8 @@ public class Auth {
                     "/google/status", "/google/login", "/google/callback", "/password.js", "/style.css", "/quicksand.woff2");
     private static final int MAX_WRONG_GUESSES = 5;
     private static final Duration LOCK_TIME = Duration.ofMinutes(1);
+    // How long after signing in with Google the old password isn't asked for
+    private static final Duration FRESH = Duration.ofMinutes(10);
     private static final int THIRTY_DAYS = 30 * 24 * 60 * 60; // in seconds
 
     private final LoginRepository logins;
@@ -67,6 +69,17 @@ public class Auth {
     // For a person Google has already vouched for
     void signIn(Context ctx) throws SQLException {
         remember(ctx, current().passwordHash());
+        ctx.sessionAttribute("googleAt", Instant.now());
+    }
+
+    private static boolean justUsedGoogle(Context ctx) {
+        Instant at = ctx.sessionAttribute("googleAt");
+        return at != null && Instant.now().isBefore(at.plus(FRESH));
+    }
+
+    // Tells the password page whether it needs to ask for the old one
+    public void passwordStatus(Context ctx) {
+        ctx.json(Map.of("needsCurrent", !justUsedGoogle(ctx)));
     }
 
     public void logout(Context ctx) {
@@ -79,9 +92,11 @@ public class Auth {
         String current = ctx.formParam("current");
         String password = ctx.formParam("password");
 
-        if (isLocked(visitor(ctx))) {
+        boolean google = justUsedGoogle(ctx); // Google has already shown it is the owner
+
+        if (!google && isLocked(visitor(ctx))) {
             fail(ctx, 429, "Too many tries. Wait a minute, then try again.");
-        } else if (current == null || !matches(current, current().passwordHash(), visitor(ctx))) {
+        } else if (!google && (current == null || !matches(current, current().passwordHash(), visitor(ctx)))) {
             fail(ctx, 400, "Your current password isn’t right.");
         } else if (Passwords.problem(password) != null) {
             fail(ctx, 400, Passwords.problem(password));
@@ -131,6 +146,7 @@ public class Auth {
         ctx.req().changeSessionId();
         ctx.req().getSession().setMaxInactiveInterval(THIRTY_DAYS);
         ctx.sessionAttribute("loggedIn", hash);
+        ctx.sessionAttribute("googleAt", null);
     }
 
     private static void fail(Context ctx, int status, String message) {
