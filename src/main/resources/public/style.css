@@ -53,10 +53,14 @@ nav .links a { margin-left: 10px; padding: 11px 14px; }
 option { background: var(--solid); color: var(--text); }
 nav a[aria-current] { background: var(--current); }
 nav .nav-button:first-of-type { margin-top: auto; }
-nav p { margin: 10px 0 4px; padding: 16px 14px 0; border-top: 1px solid var(--line); color: var(--muted); }
+nav p { margin-top: 10px; padding: 18px 14px 20px; border-top: 1px solid var(--line); font-size: 16px; font-style: italic; line-height: 1.45; }
+nav p::before { content: "“"; display: block; height: 26px; color: var(--done-text); font-size: 52px; font-style: normal; font-weight: 700; line-height: 1; }
+nav p::after { content: "”"; }
+nav p:empty { display: none; }
 
 .nav-button { min-height: 44px; text-align: left; padding: 8px 14px; color: var(--muted); }
 .nav-button:hover { color: var(--text); }
+#theme { padding-top: 12px; border-top: 1px solid var(--line); }
 
 /* Login page */
 .login { grid-template-columns: minmax(0, 360px); place-content: center; padding: 20px; }
@@ -343,6 +347,7 @@ header .meter { max-width: 260px; }
   nav { align-items: center; gap: 8px; }
   nav strong { flex: 1; max-width: none; padding: 0; font-size: 20px; }
   nav p { display: none; }
+  #theme { padding-top: 8px; border-top: 0; }
   #menu { display: block; border: 1px solid var(--border); border-radius: 12px; }
   #year-picker { margin: 0; }
   .links, nav .nav-button:not(#menu), nav form { display: none; }
