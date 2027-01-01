@@ -95,6 +95,20 @@ class AppTest {
     }
 
     @Test
+    void savesYourColours() throws Exception {
+        assertEquals(200, send("GET", "/colours.css", null).statusCode()); // the login page needs it
+        assertEquals(401, send("PUT", "/profile/colours", "{\"colours\": \"dusk\"}").statusCode());
+        logIn(PASSWORD);
+        assertTrue(send("GET", "/profile", null).body().contains("\"colours\":\"ember\""));
+        assertEquals(204, send("PUT", "/profile/colours", "{\"colours\": \"dusk\"}").statusCode());
+        assertEquals(400, send("PUT", "/profile/colours", "{\"colours\": \"plaid\"}").statusCode());
+        send("PUT", "/profile", "{\"name\": \"Sam\"}");
+        String saved = send("GET", "/profile", null).body();
+        assertTrue(saved.contains("\"colours\":\"dusk\""));
+        assertTrue(saved.contains("Sam"));
+    }
+
+    @Test
     void savesACheckIn() throws Exception {
         logIn(PASSWORD);
         String body = """

@@ -8,7 +8,9 @@
     // Runs before the page is drawn, so the wrong colours never flash
     const savedTheme = localStorage.getItem("theme");
     if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+    document.documentElement.dataset.colours = localStorage.getItem("colours") || "ember";
   </script>
+  <link rel="stylesheet" href="/colours.css">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -29,6 +31,7 @@
         <label>Your birthday (optional) <input type="date" id="birthday" min="1900-01-01"></label>
         <button type="submit" class="text-button">Save</button>
         <p id="about-message" role="status"></p>
+        <div id="colour-picker"></div>
       </form>
 
       <form id="words" class="panel fields" hidden>

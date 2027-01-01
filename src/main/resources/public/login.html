@@ -8,7 +8,9 @@
     // Runs before the page is drawn, so the wrong colours never flash
     const savedTheme = localStorage.getItem("theme");
     if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+    document.documentElement.dataset.colours = localStorage.getItem("colours") || "ember";
   </script>
+  <link rel="stylesheet" href="/colours.css">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body class="login">

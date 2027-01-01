@@ -18,14 +18,15 @@ public class ProfileRepository {
     public Profile find() throws SQLException {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(
-                     "SELECT name, birthday FROM profile WHERE id = 1");
+                     "SELECT name, birthday, colours FROM profile WHERE id = 1");
              ResultSet rows = statement.executeQuery()) {
             return rows.next()
-                    ? new Profile(rows.getString("name"), rows.getString("birthday"))
-                    : new Profile("", null);
+                    ? new Profile(rows.getString("name"), rows.getString("birthday"), rows.getString("colours"))
+                    : new Profile("", null, "ember");
         }
     }
 
+    // Saves the name and birthday. The colours have their own button.
     public void save(Profile profile) throws SQLException {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement("""
@@ -35,6 +36,17 @@ public class ProfileRepository {
                      """)) {
             statement.setString(1, profile.name());
             statement.setDate(2, profile.birthday() == null ? null : Date.valueOf(profile.birthday()));
+            statement.executeUpdate();
+        }
+    }
+
+    public void saveColours(String colours) throws SQLException {
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement("""
+                     INSERT INTO profile (id, name, colours) VALUES (1, '', ?)
+                     ON CONFLICT (id) DO UPDATE SET colours = EXCLUDED.colours
+                     """)) {
+            statement.setString(1, colours);
             statement.executeUpdate();
         }
     }

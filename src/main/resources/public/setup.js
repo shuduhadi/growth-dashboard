@@ -123,6 +123,8 @@ byId("about").addEventListener("submit", async (event) => {
   byId("about-message").textContent = saved ? "Saved." : "That didn’t save. Check the name and birthday.";
 });
 
+byId("colour-picker").append(colourPicker());
+
 async function showProfile() {
   byId("birthday").max = realToday;
   const profile = await getJson("/profile", null);

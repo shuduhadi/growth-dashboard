@@ -18,6 +18,7 @@ const addDays = (iso, days) => {
 };
 const mondayOf = (iso) => addDays(iso, -((toDate(iso).getDay() + 6) % 7));
 
+const root = document.documentElement;
 const byId = (id) => document.getElementById(id);
 const monthName = (month) => new Date(2000, month - 1).toLocaleDateString("en-ZA", { month: "long" });
 
@@ -100,7 +101,7 @@ async function lastYearOpen() {
   return goals.filter((g) => !g.done && !g.carried);
 }
 
-// A bar that fills with lilac
+// A bar that fills up
 function meter(value, max) {
   const bar = element("div", undefined, "meter");
   const fill = element("i");
@@ -110,23 +111,12 @@ function meter(value, max) {
   return bar;
 }
 
-// Shades of pink and lilac, handed out to areas in the order of this year's plan
-// [light mode, dark mode] pairs: the light ones are deeper so they show on white
-const AREA_COLOURS = [
-  "light-dark(#c80f68, #ff4fa3)",
-  "light-dark(#5b3fc4, #b9a2ff)",
-  "light-dark(#8f0a45, #d6247c)",
-  "light-dark(#3f2496, #8a6be0)",
-  "light-dark(#e0559b, #ff9ccb)",
-  "light-dark(#8b6ad9, #dccbff)",
-  "light-dark(#66254a, #a8487c)",
-];
-
+// Areas take the seven area colours from colours.css, in the order of this year's plan
 async function colourAreas() {
   const pillars = await getJson(`/years/${year}/pillars`, []);
   const sheet = document.head.appendChild(document.createElement("style")).sheet;
   pillars.forEach((pillar, i) => sheet.insertRule(
-    `[data-area="${CSS.escape(pillar.area)}"] { --area: ${AREA_COLOURS[i % AREA_COLOURS.length]}; }`));
+    `[data-area="${CSS.escape(pillar.area)}"] { --area: var(--area-${i % 7 + 1}); }`));
 }
 
 // ---------- menu ----------
@@ -216,6 +206,47 @@ async function fillMenu() {
   if (location.pathname === "/" || location.pathname === "/index.html") await showNextStep();
 }
 
+// ---------- the colours someone chose ----------
+
+const COLOURS = ["ember", "dusk", "bloom", "ocean", "forest"];
+
+// Kept in the browser too, so the next page opens in the right colours
+function useColours(name) {
+  root.dataset.colours = name;
+  localStorage.setItem("colours", name);
+}
+
+// A row of buttons. Choosing one changes the page at once and saves it for your other devices.
+function colourPicker() {
+  const group = element("fieldset", undefined, "colours");
+  group.append(element("legend", "Your colours"));
+  for (const name of COLOURS) {
+    const button = element("button");
+    button.type = "button";
+    const swatch = element("i");
+    swatch.dataset.colours = name;
+    button.append(swatch, element("span", name[0].toUpperCase() + name.slice(1)));
+    button.setAttribute("aria-pressed", root.dataset.colours === name);
+    button.addEventListener("click", () => {
+      useColours(name);
+      for (const b of group.querySelectorAll("button")) b.setAttribute("aria-pressed", b === button);
+      sendJson("PUT", "/profile/colours", { colours: name });
+    });
+    group.append(button);
+  }
+  return group;
+}
+
+// Picks up a choice made on another device
+async function loadColours() {
+  const profile = await getJson("/profile", null);
+  if (!profile || profile.colours === root.dataset.colours) return;
+  useColours(profile.colours);
+  for (const b of document.querySelectorAll(".colours button")) {
+    b.setAttribute("aria-pressed", b.querySelector("i").dataset.colours === profile.colours);
+  }
+}
+
 // Before the first year exists there is nothing to fill in, so show only how to begin
 function welcome() {
   const card = element("section", undefined, "panel welcome");
@@ -245,7 +276,7 @@ function welcome() {
   const start = element("button", "Start my year", "button-link");
   const message = element("p");
   message.setAttribute("role", "status");
-  about.append(nameLabel, birthdayLabel, start);
+  about.append(nameLabel, birthdayLabel, colourPicker(), start);
   about.addEventListener("submit", async (event) => {
     event.preventDefault();
     start.disabled = true;
@@ -286,10 +317,10 @@ async function showNextStep() {
 buildMenu();
 fillMenu();
 colourAreas();
+loadColours();
 
 // ---------- light and dark mode ----------
 
-const root = document.documentElement;
 const themeButton = byId("theme");
 
 function currentTheme() {

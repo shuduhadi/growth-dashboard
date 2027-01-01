@@ -1,0 +1,198 @@
+/* The colour sets people can choose from. Ember is the default.
+   Each is light-dark(colour in light mode, colour in dark mode).
+   --accent is for things you tap, --done for things you did. */
+
+/* Burnt orange and rose */
+:root, [data-colours="ember"] {
+  --background: light-dark(#fcf4f1, #11070b);
+  --glow-1: light-dark(rgb(245 157 130 / 0.2), rgb(195 71 33 / 0.2));
+  --glow-2: light-dark(rgb(248 169 198 / 0.18), rgb(174 40 89 / 0.14));
+  --glow-3: light-dark(rgb(245 157 130 / 0.14), rgb(195 71 33 / 0.13));
+  --text: light-dark(#361a12, #fdefeb);
+  --muted: light-dark(#6a4c43, #e1d2cd);
+  --faint: light-dark(#836961, #b5a39d);
+  --panel: light-dark(rgb(255 255 255 / 0.7), rgb(213 155 137 / 0.085));
+  --panel-strong: light-dark(rgb(255 255 255 / 0.9), rgb(215 155 137 / 0.13));
+  --sidebar: light-dark(rgb(255 255 255 / 0.5), rgb(25 9 15 / 0.7));
+  --solid: light-dark(#ffffff, #211218);
+  --line: light-dark(rgb(130 52 28 / 0.16), rgb(247 179 158 / 0.16));
+  --border: light-dark(rgb(130 52 28 / 0.36), rgb(249 193 176 / 0.32));
+  --tint: light-dark(rgb(113 47 28 / 0.13), rgb(255 255 255 / 0.16));
+  --current: light-dark(rgb(54 26 18 / 0.12), rgb(215 155 137 / 0.13));
+  --accent: #b33b17;
+  --accent-dark: #972d0c;
+  --accent-tint: light-dark(rgb(179 59 23 / 0.15), rgb(179 59 23 / 0.42));
+  --link: light-dark(#972d0c, #f6ab95);
+  --thumb: light-dark(#b33b17, #ffffff);
+  --shine: light-dark(rgb(179 59 23 / 0.3), rgb(198 58 16 / 0.6));
+  --done: #f8a9c6;
+  --on-done: #3a1221;
+  --done-text: light-dark(#943859, #f8a9c6);
+  --grow: light-dark(#b94871, #f8a9c6);
+  --seed: var(--border);
+  --flower: light-dark(#d16c4d, #f27f5c);
+  --flower-done: light-dark(#c85881, #f8a9c6);
+  --area-1: light-dark(#ad3d1b, #f27f5c);
+  --area-2: light-dark(#943859, #f8a9c6);
+  --area-3: light-dark(#802c13, #bb4f2e);
+  --area-4: light-dark(#69223c, #d77498);
+  --area-5: light-dark(#d16c4d, #f8b7a3);
+  --area-6: light-dark(#c85881, #fbcfdf);
+  --area-7: light-dark(#583226, #a1624f);
+}
+
+/* Orange and sky blue */
+[data-colours="dusk"] {
+  --background: light-dark(#fcf4f1, #070d11);
+  --glow-1: light-dark(rgb(245 165 130 / 0.2), rgb(189 79 32 / 0.2));
+  --glow-2: light-dark(rgb(169 215 248 / 0.18), rgb(38 114 169 / 0.14));
+  --glow-3: light-dark(rgb(245 165 130 / 0.14), rgb(189 79 32 / 0.13));
+  --text: light-dark(#361d12, #fdf0eb);
+  --muted: light-dark(#674d41, #e1d3cd);
+  --faint: light-dark(#7f695e, #b5a49d);
+  --panel: light-dark(rgb(255 255 255 / 0.7), rgb(213 160 137 / 0.085));
+  --panel-strong: light-dark(rgb(255 255 255 / 0.9), rgb(215 160 137 / 0.13));
+  --sidebar: light-dark(rgb(255 255 255 / 0.5), rgb(9 18 25 / 0.7));
+  --solid: light-dark(#ffffff, #121b21);
+  --line: light-dark(rgb(126 57 27 / 0.16), rgb(247 185 158 / 0.16));
+  --border: light-dark(rgb(126 57 27 / 0.36), rgb(249 198 176 / 0.32));
+  --tint: light-dark(rgb(113 53 28 / 0.13), rgb(255 255 255 / 0.16));
+  --current: light-dark(rgb(54 29 18 / 0.12), rgb(215 160 137 / 0.13));
+  --accent: #ad4416;
+  --accent-dark: #93340c;
+  --accent-tint: light-dark(rgb(173 68 22 / 0.15), rgb(173 68 22 / 0.42));
+  --link: light-dark(#93340c, #f6b295);
+  --thumb: light-dark(#ad4416, #ffffff);
+  --shine: light-dark(rgb(173 68 22 / 0.3), rgb(191 68 16 / 0.6));
+  --done: #a9d7f8;
+  --on-done: #12293a;
+  --done-text: light-dark(#2f5c7c, #a9d7f8);
+  --grow: light-dark(#3c759e, #a9d7f8);
+  --seed: var(--border);
+  --flower: light-dark(#cf6f45, #f2895c);
+  --flower-done: light-dark(#3c83b8, #a9d7f8);
+  --area-1: light-dark(#a8441a, #f2895c);
+  --area-2: light-dark(#2f5c7c, #a9d7f8);
+  --area-3: light-dark(#7a3212, #b5552c);
+  --area-4: light-dark(#1c3f58, #74aed7);
+  --area-5: light-dark(#cf6f45, #f8bda3);
+  --area-6: light-dark(#3c83b8, #cfe9fb);
+  --area-7: light-dark(#573426, #a1684f);
+}
+
+/* Pink and lilac */
+[data-colours="bloom"] {
+  --background: light-dark(#fdf0f6, #0d0612);
+  --glow-1: light-dark(rgb(255 120 185 / 0.2), rgb(225 20 120 / 0.2));
+  --glow-2: light-dark(rgb(185 162 255 / 0.18), rgb(112 30 200 / 0.14));
+  --glow-3: light-dark(rgb(255 120 185 / 0.14), rgb(225 20 120 / 0.13));
+  --text: light-dark(#390f28, #ffe9f4);
+  --muted: light-dark(#74435f, #e3cbd9);
+  --faint: light-dark(#8c6278, #b79bac);
+  --panel: light-dark(rgb(255 255 255 / 0.7), rgb(214 130 220 / 0.085));
+  --panel-strong: light-dark(rgb(255 255 255 / 0.9), rgb(222 130 215 / 0.13));
+  --sidebar: light-dark(rgb(255 255 255 / 0.5), rgb(20 8 26 / 0.7));
+  --solid: light-dark(#ffffff, #1b1122);
+  --line: light-dark(rgb(150 20 85 / 0.16), rgb(255 150 205 / 0.16));
+  --border: light-dark(rgb(150 20 85 / 0.36), rgb(255 170 215 / 0.32));
+  --tint: light-dark(rgb(120 20 75 / 0.13), rgb(255 255 255 / 0.16));
+  --current: light-dark(rgb(57 15 40 / 0.12), rgb(222 130 215 / 0.13));
+  --accent: #cf0a6c;
+  --accent-dark: #b00058;
+  --accent-tint: light-dark(rgb(207 10 108 / 0.15), rgb(207 10 108 / 0.42));
+  --link: light-dark(#b00058, #ff8cc6);
+  --thumb: light-dark(#cf0a6c, #ffffff);
+  --shine: light-dark(rgb(207 10 108 / 0.3), rgb(230 0 115 / 0.6));
+  --done: #b9a2ff;
+  --on-done: #1c0f3d;
+  --done-text: light-dark(#5b3fc4, #b9a2ff);
+  --grow: light-dark(#2f7d5b, #8fdcb4);
+  --seed: light-dark(rgb(47 125 91 / 0.35), rgb(143 220 180 / 0.3));
+  --flower: light-dark(#e0559b, #ff4fa3);
+  --flower-done: light-dark(#8b6ad9, #b9a2ff);
+  --area-1: light-dark(#c80f68, #ff4fa3);
+  --area-2: light-dark(#5b3fc4, #b9a2ff);
+  --area-3: light-dark(#8f0a45, #d6247c);
+  --area-4: light-dark(#3f2496, #8a6be0);
+  --area-5: light-dark(#e0559b, #ff9ccb);
+  --area-6: light-dark(#8b6ad9, #dccbff);
+  --area-7: light-dark(#66254a, #a8487c);
+}
+
+/* Blue and aqua */
+[data-colours="ocean"] {
+  --background: light-dark(#f1f6fc, #071110);
+  --glow-1: light-dark(rgb(130 184 245 / 0.2), rgb(35 117 210 / 0.2));
+  --glow-2: light-dark(rgb(169 248 237 / 0.18), rgb(43 187 168 / 0.14));
+  --glow-3: light-dark(rgb(130 184 245 / 0.14), rgb(35 117 210 / 0.13));
+  --text: light-dark(#122336, #ebf3fd);
+  --muted: light-dark(#425469, #cdd6e1);
+  --faint: light-dark(#607082, #9da8b5);
+  --panel: light-dark(rgb(255 255 255 / 0.7), rgb(137 172 213 / 0.085));
+  --panel-strong: light-dark(rgb(255 255 255 / 0.9), rgb(137 173 215 / 0.13));
+  --sidebar: light-dark(rgb(255 255 255 / 0.5), rgb(9 25 23 / 0.7));
+  --solid: light-dark(#ffffff, #12211f);
+  --line: light-dark(rgb(30 81 140 / 0.16), rgb(158 200 247 / 0.16));
+  --border: light-dark(rgb(30 81 140 / 0.36), rgb(176 210 249 / 0.32));
+  --tint: light-dark(rgb(28 67 113 / 0.13), rgb(255 255 255 / 0.16));
+  --current: light-dark(rgb(18 35 54 / 0.12), rgb(137 173 215 / 0.13));
+  --accent: #1967c0;
+  --accent-dark: #0d53a3;
+  --accent-tint: light-dark(rgb(25 103 192 / 0.15), rgb(25 103 192 / 0.42));
+  --link: light-dark(#0d53a3, #95c2f6);
+  --thumb: light-dark(#1967c0, #ffffff);
+  --shine: light-dark(rgb(25 103 192 / 0.3), rgb(17 108 213 / 0.6));
+  --done: #a9f8ed;
+  --on-done: #123a34;
+  --done-text: light-dark(#25625a, #a9f8ed);
+  --grow: light-dark(#2f7c72, #a9f8ed);
+  --seed: var(--border);
+  --flower: light-dark(#4f8cd2, #5ca2f2);
+  --flower-done: light-dark(#2e8c80, #a9f8ed);
+  --area-1: light-dark(#1d66ba, #5ca2f2);
+  --area-2: light-dark(#25625a, #a9f8ed);
+  --area-3: light-dark(#144883, #3178c9);
+  --area-4: light-dark(#15433d, #74d7ca);
+  --area-5: light-dark(#4f8cd2, #a3cbf8);
+  --area-6: light-dark(#2e8c80, #cffbf5);
+  --area-7: light-dark(#263e58, #4f75a1);
+}
+
+/* Greens */
+[data-colours="forest"] {
+  --background: light-dark(#f2fbf7, #0c1008);
+  --glow-1: light-dark(rgb(139 236 191 / 0.2), rgb(35 141 92 / 0.2));
+  --glow-2: light-dark(rgb(206 242 175 / 0.18), rgb(80 127 39 / 0.14));
+  --glow-3: light-dark(rgb(139 236 191 / 0.14), rgb(35 141 92 / 0.13));
+  --text: light-dark(#153325, #ecfcf5);
+  --muted: light-dark(#3c584b, #cee0d8);
+  --faint: light-dark(#5a7467, #9fb3aa);
+  --panel: light-dark(rgb(255 255 255 / 0.7), rgb(143 207 177 / 0.085));
+  --panel-strong: light-dark(rgb(255 255 255 / 0.9), rgb(143 209 178 / 0.13));
+  --sidebar: light-dark(rgb(255 255 255 / 0.5), rgb(17 23 11 / 0.7));
+  --solid: light-dark(#ffffff, #192013);
+  --line: light-dark(rgb(28 95 63 / 0.16), rgb(165 240 205 / 0.16));
+  --border: light-dark(rgb(28 95 63 / 0.36), rgb(182 243 215 / 0.32));
+  --tint: light-dark(rgb(34 106 72 / 0.13), rgb(255 255 255 / 0.16));
+  --current: light-dark(rgb(21 51 37 / 0.12), rgb(143 209 178 / 0.13));
+  --accent: #1b8152;
+  --accent-dark: #126d42;
+  --accent-tint: light-dark(rgb(27 129 82 / 0.15), rgb(27 129 82 / 0.42));
+  --link: light-dark(#11663e, #9cefc8);
+  --thumb: light-dark(#1b8152, #ffffff);
+  --shine: light-dark(rgb(27 129 82 / 0.3), rgb(23 142 87 / 0.6));
+  --done: #cef2af;
+  --on-done: #253715;
+  --done-text: light-dark(#43602b, #cef2af);
+  --grow: light-dark(#567a37, #cef2af);
+  --seed: var(--border);
+  --flower: light-dark(#339a6a, #68e6ab);
+  --flower-done: light-dark(#5f8a38, #cef2af);
+  --area-1: light-dark(#1b764d, #68e6ab);
+  --area-2: light-dark(#43602b, #cef2af);
+  --area-3: light-dark(#135134, #2c885d);
+  --area-4: light-dark(#2d421a, #a3d07b);
+  --area-5: light-dark(#339a6a, #aaf1d0);
+  --area-6: light-dark(#5f8a38, #e4f8d2);
+  --area-7: light-dark(#214333, #559b7a);
+}
