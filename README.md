@@ -33,6 +33,7 @@ I'm also using it to practise building a secure Java backend from scratch, inclu
 - **Download:** a whole year as one file, from Year setup
 - **Kind streaks:** one missed day a week is forgiven, your best streak is kept, and it never shows a zero
 - **A garden:** every check-in of the year is a flower, and flowers never disappear
+- **A new quote every day** on the Overview
 - **Five colour sets:** Ember, Dusk, Bloom, Ocean and Forest
 - **Light and dark mode,** on a phone or a laptop
 
