@@ -245,11 +245,40 @@ for (const tab of tabs) {
   });
 }
 
+// Someone born on 29 February gets the 28th in other years
+function isBirthday(birthday) {
+  if (!birthday) return false;
+  const year = Number(realToday.slice(0, 4));
+  const leap = new Date(year, 1, 29).getDate() === 29;
+  const day = birthday.slice(5) === "02-29" && !leap ? "02-28" : birthday.slice(5);
+  return realToday.slice(5) === day;
+}
+
+// A note that stays for the day, and petals that fall once
+function celebrate() {
+  const note = element("p", "🎂 It’s your day. Enjoy it, and here’s to another year of blooming.", "panel notice birthday");
+  document.querySelector("main").prepend(note);
+  const petals = element("div", undefined, "petals");
+  petals.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 40; i++) {
+    const petal = element("i");
+    petal.style.left = `${Math.random() * 100}%`;
+    petal.style.animationDelay = `${Math.random() * 3}s`;
+    petal.style.animationDuration = `${4 + Math.random() * 3}s`;
+    petals.append(petal);
+  }
+  document.body.append(petals);
+  setTimeout(() => petals.remove(), 10000);
+}
+
 async function start() {
   const hour = new Date().getHours();
   const time = hour < 12 ? "Morning" : hour < 18 ? "Afternoon" : "Evening";
-  const { name } = await getJson("/greeting", { name: "" });
-  byId("greeting").textContent = name ? `${time}, ${name}` : time;
+  const { name, birthday } = await getJson("/profile", { name: "", birthday: null });
+  const birthdayToday = isBirthday(birthday);
+  const hello = birthdayToday ? "Happy birthday" : time;
+  byId("greeting").textContent = name ? `${hello}, ${name}` : hello;
+  if (birthdayToday) celebrate();
 
   pillars = await getJson(`/years/${year}/pillars`, []);
   showPillars();

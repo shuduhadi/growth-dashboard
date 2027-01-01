@@ -398,3 +398,14 @@ header .meter { max-width: 260px; }
 /* One step under the other */
 .welcome li { display: list-item; }
 .welcome li strong { margin-bottom: 2px; }
+
+/* Your birthday */
+.birthday { background: linear-gradient(120deg, var(--pink-tint), color-mix(in srgb, var(--done) 28%, transparent)); font-size: 18px; font-weight: 700; }
+.petals { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 10; }
+.petals i { position: absolute; top: -24px; width: 14px; height: 14px; border-radius: 90% 0; background: var(--pink); opacity: 0; animation: petal-fall linear forwards; }
+.petals i:nth-child(odd) { background: var(--done); }
+@keyframes petal-fall {
+  from { opacity: 0.9; transform: translate(0, 0) rotate(0); }
+  to { opacity: 0.9; transform: translate(60px, 105vh) rotate(540deg); }
+}
+@media (prefers-reduced-motion: reduce) { .petals { display: none; } }

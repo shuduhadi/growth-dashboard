@@ -72,14 +72,26 @@ class AppTest {
     }
 
     @Test
-    void startsAYearInOneStepAndGreetsWithoutAName() throws Exception {
-        assertEquals(401, send("GET", "/greeting", null).statusCode());
+    void startsAYearInOneStep() throws Exception {
         logIn(PASSWORD);
-        assertEquals("{\"name\":\"\"}", send("GET", "/greeting", null).body());
         String empty = """
                 {"year": 2031, "from": null, "words": false, "areas": false, "goals": false, "schedule": false, "habits": false, "categories": false}""";
         assertEquals(201, send("POST", "/years", empty).statusCode());
         assertEquals("[]", send("GET", "/years/2031/pillars", null).body());
+    }
+
+    @Test
+    void savesYourNameAndBirthday() throws Exception {
+        assertEquals(401, send("GET", "/profile", null).statusCode());
+        logIn(PASSWORD);
+        assertTrue(send("GET", "/profile", null).body().contains("\"name\":\"\""));
+        assertEquals(204, send("PUT", "/profile", "{\"name\": \" Sam \", \"birthday\": \"2000-02-29\"}").statusCode());
+        String saved = send("GET", "/profile", null).body();
+        assertTrue(saved.contains("\"name\":\"Sam\""));
+        assertTrue(saved.contains("2000-02-29"));
+        assertEquals(400, send("PUT", "/profile", "{\"name\": \"\"}").statusCode());
+        assertEquals(400, send("PUT", "/profile", "{\"name\": \"Sam\", \"birthday\": \"2999-01-01\"}").statusCode());
+        assertEquals(400, send("PUT", "/profile", "{\"name\": \"Sam\", \"birthday\": \"soon\"}").statusCode());
     }
 
     @Test

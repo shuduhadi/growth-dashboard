@@ -116,7 +116,23 @@ byId("new-year").addEventListener("submit", async (event) => {
   location.search = `year=${number}`;
 });
 
+byId("about").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const saved = await sendJson("PUT", "/profile",
+    { name: byId("your-name").value, birthday: byId("birthday").value || null });
+  byId("about-message").textContent = saved ? "Saved." : "That didn’t save. Check the name and birthday.";
+});
+
+async function showProfile() {
+  byId("birthday").max = realToday;
+  const profile = await getJson("/profile", null);
+  if (!profile) return;
+  byId("your-name").value = profile.name;
+  byId("birthday").value = profile.birthday ?? "";
+}
+
 async function start() {
+  showProfile();
   byId("download").href = `/years/${year}/export`;
   const years = await getJson("/years", []);
   const latest = years.at(-1);

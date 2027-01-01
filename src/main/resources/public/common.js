@@ -204,7 +204,7 @@ function welcome() {
   const card = element("section", undefined, "panel welcome");
   const steps = element("ol");
   for (const [title, detail] of [
-    ["Start your year", "One button. Everything else is optional."],
+    ["Start your year", "Your name, then one button. Everything else is optional."],
     ["Add your areas", "The parts of life you care about, like Health or Study."],
     ["Add a goal or two", "Then check in each day. It takes under two minutes."],
   ]) {
@@ -212,13 +212,28 @@ function welcome() {
     step.append(element("strong", title), element("span", detail));
     steps.append(step);
   }
+  const about = element("form", undefined, "fields");
+  const name = element("input");
+  name.maxLength = 40;
+  name.required = true;
+  name.autocomplete = "given-name";
+  const birthday = element("input");
+  birthday.type = "date";
+  birthday.min = "1900-01-01";
+  birthday.max = realToday;
+  const nameLabel = element("label", "Your name ");
+  nameLabel.append(name);
+  const birthdayLabel = element("label", "Your birthday (optional) ");
+  birthdayLabel.append(birthday);
   const start = element("button", "Start my year", "button-link");
-  start.type = "button";
   const message = element("p");
   message.setAttribute("role", "status");
-  start.addEventListener("click", async () => {
+  about.append(nameLabel, birthdayLabel, start);
+  about.addEventListener("submit", async (event) => {
+    event.preventDefault();
     start.disabled = true;
-    const saved = await sendJson("POST", "/years", {
+    const saved = await sendJson("PUT", "/profile", { name: name.value, birthday: birthday.value || null })
+      && await sendJson("POST", "/years", {
       year: Number(year), from: null,
       words: false, areas: false, goals: false, schedule: false, habits: false, categories: false,
     });
@@ -229,7 +244,7 @@ function welcome() {
     start.disabled = false;
     message.textContent = "That didn’t work. Please try again.";
   });
-  card.append(element("h1", "Welcome to Bloom365"), element("p", "This is your space to plan a year and see it add up."), steps, start, message);
+  card.append(element("h1", "Welcome to Bloom365"), element("p", "This is your space to plan a year and see it add up."), steps, about, message);
   document.body.classList.add("first-run");
   document.querySelector("main").prepend(card);
 }
@@ -238,8 +253,10 @@ function welcome() {
 async function showNextStep() {
   const pillars = await getJson(`/years/${year}/pillars`, null);
   if (!pillars) return;
+  const profile = await getJson("/profile", null);
   let next;
-  if (pillars.length === 0) next = ["Next: add your areas, so you have something to check in on.", "Add areas", "/setup.html"];
+  if (profile && !profile.name) next = ["Tell me your name and birthday, so I can greet you.", "Add them", "/setup.html"];
+  else if (pillars.length === 0) next = ["Next: add your areas, so you have something to check in on.", "Add areas", "/setup.html"];
   else if ((await getJson(`/years/${year}/goals`, null))?.length === 0) next = ["Next: add a goal or two.", "Add a goal", "/goals.html"];
   if (!next) return;
   const notice = element("p", `${next[0]} `, "panel notice");

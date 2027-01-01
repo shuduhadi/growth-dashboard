@@ -8,7 +8,6 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -60,8 +59,6 @@ public class App {
             app.get("/google/login", google::start);
             app.get("/google/callback", ctx -> google.finish(ctx, auth));
         }
-        String name = Objects.toString(System.getenv("GREETING_NAME"), "").strip();
-        app.get("/greeting", ctx -> ctx.json(Map.of("name", name)));
         app.get("/health", ctx -> ctx.json(Map.of("status", "ok")));
 
         SetupRoutes.add(app, dataSource);
