@@ -62,6 +62,7 @@ public class GoogleSignIn {
         if (ctx.sessionAttribute("loggedIn") == null) {
             ctx.req().getSession().setMaxInactiveInterval(10 * 60);
         }
+        ctx.sessionAttribute("googleReset", ctx.queryParam("reset") != null);
         ctx.sessionAttribute("googleState", state);
         ctx.sessionAttribute("googleNonce", nonce);
         ctx.redirect("https://accounts.google.com/o/oauth2/v2/auth?" + form(Map.of(
@@ -86,7 +87,7 @@ public class GoogleSignIn {
             ctx.redirect("/login.html?error=account");
         } else {
             auth.signIn(ctx);
-            ctx.redirect("/");
+            ctx.redirect(Boolean.TRUE.equals(ctx.sessionAttribute("googleReset")) ? "/account.html" : "/");
         }
     }
 
