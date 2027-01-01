@@ -77,6 +77,8 @@ class AccountsTest {
         assertEquals("/login.html?error=invite", new Visitor().google("thandi", "made-up"));
 
         String code = invite(owner);
+        HttpResponse<String> withoutAgreeing = new Visitor().send("GET", "/google/login?invite=" + code, null);
+        assertEquals("/join.html?code=" + code, withoutAgreeing.headers().firstValue("Location").orElse(""));
         Visitor thandi = new Visitor();
         assertEquals("/", thandi.google("thandi", code));
         assertEquals(200, thandi.status("GET", "/years", null));
@@ -376,7 +378,7 @@ class AccountsTest {
 
         // Signs in with Google and returns where the app sends them
         String google(String account, String code) throws IOException, InterruptedException {
-            String start = location(send("GET", "/google/login" + (code == null ? "" : "?invite=" + code), null));
+            String start = location(send("GET", "/google/login" + (code == null ? "" : "?agree=yes&invite=" + code), null));
             googleAccount = account;
             nonce = start.replaceAll(".*[?&]nonce=([^&]+).*", "$1");
             return location(send("GET",

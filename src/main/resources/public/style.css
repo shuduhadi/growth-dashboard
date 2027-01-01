@@ -54,6 +54,10 @@ nav .links a { margin-left: 10px; padding: 11px 14px; }
 .login .logo { justify-self: center; width: 112px; height: 112px; margin: 4px 0 16px; }
 .login .logo + h1 { font-size: 42px; text-align: center; }
 .login .logo ~ p { text-align: center; }
+.agree { display: flex; align-items: flex-start; gap: 12px; margin-top: 18px; cursor: pointer; }
+.agree a { color: inherit; }
+.agree input { flex: none; width: 22px; height: 22px; accent-color: var(--accent); }
+.login .agree ~ .button-link { margin: 18px 0 4px; }
 #menu { display: none; }
 #year-picker { min-height: 40px; margin: 0 0 8px; padding: 0 10px; border: 1px solid var(--border); border-radius: 12px; }
 option { background: var(--solid); color: var(--text); }
@@ -476,7 +480,8 @@ nav .colours button[aria-pressed="true"] { background: var(--current); box-shado
 .cards .wide { grid-column: 1 / -1; }
 .cards h2 { margin-bottom: 10px; color: var(--done-text); font-size: 20px; }
 .cards li { display: block; padding: 0; color: var(--muted); }
-.cards li + li, .cards p + p { margin-top: 10px; }
+.cards li + li, .cards p + p, .cards ul + p { margin-top: 10px; }
+.updated { margin-bottom: 22px; color: var(--muted); text-align: center; }
 .cards p { color: var(--muted); }
 .cards strong { color: var(--text); font-weight: 700; }
 .reading .button-link { max-width: 320px; margin: 0 auto; }

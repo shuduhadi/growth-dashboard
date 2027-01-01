@@ -21,13 +21,19 @@
     <i class="logo" aria-hidden="true"></i>
     <h1>You’re invited to Bloom365</h1>
     <p>Plan your year, check in for two minutes a day, and watch your garden grow.</p>
-    <a id="google" class="button-link" href="/login.html">Join with Google</a>
-    <p class="hint">Your space is your own. Other people who use Bloom365 can’t see it. Google shares only your email address, never your password.</p>
-    <a class="text-link" href="/privacy.html">What Bloom365 keeps about you</a>
+    <form action="/google/login">
+      <input type="hidden" name="invite" id="code">
+      <label class="agree">
+        <input type="checkbox" name="agree" value="yes" required>
+        <span>I’m 18 or older, and I agree to Bloom365 keeping what I fill in, including about my faith, health and money, as <a href="/privacy.html">the privacy page</a> says.</span>
+      </label>
+      <button type="submit" class="button-link">Join with Google</button>
+    </form>
+    <p class="hint">Other members can’t see your space. Google shares only your email address, never your password.</p>
+    <a class="text-link" href="/login.html">Already joined? Sign in</a>
   </section>
   <script>
-    const code = new URLSearchParams(location.search).get("code");
-    if (code) document.getElementById("google").href = `/google/login?invite=${encodeURIComponent(code)}`;
+    document.getElementById("code").value = new URLSearchParams(location.search).get("code") ?? "";
   </script>
 </body>
 </html>

@@ -57,6 +57,12 @@ public class GoogleSignIn {
 
     // Sends the browser to Google, remembering two random values to check on the way back
     void start(Context ctx) {
+        // Joining needs a yes to the privacy page first. Someone who already has an account just signs in.
+        String invite = ctx.queryParam("invite");
+        if (invite != null && !"yes".equals(ctx.queryParam("agree"))) {
+            ctx.redirect("/join.html?code=" + URLEncoder.encode(invite, StandardCharsets.UTF_8));
+            return;
+        }
         String state = random();
         String nonce = random();
         // Anyone can reach this page, so don't keep their session for long
@@ -64,7 +70,7 @@ public class GoogleSignIn {
             ctx.req().getSession().setMaxInactiveInterval(10 * 60);
         }
         ctx.sessionAttribute("googleReset", ctx.queryParam("reset") != null);
-        ctx.sessionAttribute("googleInvite", ctx.queryParam("invite"));
+        ctx.sessionAttribute("googleInvite", invite);
         ctx.sessionAttribute("googleState", state);
         ctx.sessionAttribute("googleNonce", nonce);
         ctx.redirect("https://accounts.google.com/o/oauth2/v2/auth?" + form(Map.of(

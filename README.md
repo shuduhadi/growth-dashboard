@@ -114,7 +114,7 @@ You need Java 21+, Maven and PostgreSQL.
 
 The first account belongs to whoever runs the app. It is the only one with a password. To let others in, set up Sign in with Google ([docs/oracle.md](docs/oracle.md)), then open **Invite people** in the menu, make a link and send it. They join with their Google account. Making a new link or turning it off doesn't affect people who already joined.
 
-`/privacy.html` tells people what is kept and who can see it. Keep it true if you change how the app is run.
+`/privacy.html` tells people what is kept and who can see it. Keep it true if you change how the app is run, and put your own name and email there if you run your own copy. New people have to agree to it, and say they are 18 or older, before they join.
 
 ## Password
 
