@@ -420,3 +420,8 @@ header .meter { max-width: 260px; }
 .colours button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 10px; border: 1px solid var(--border); border-radius: 22px; }
 .colours button[aria-pressed="true"] { border-color: var(--text); box-shadow: 0 0 0 1px var(--text); font-weight: 700; }
 .colours i { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(120deg, var(--accent) 50%, var(--done) 50%); }
+
+/* A new quote every day */
+.daily-quote { margin-top: 12px; color: var(--done-text); font-size: 18px; font-style: italic; }
+.daily-quote::before { content: "“"; }
+.daily-quote::after { content: "”"; }
